@@ -152,7 +152,14 @@ document.addEventListener('DOMContentLoaded', () => {
         sortedNews.forEach(item => {
           const card = document.createElement('div');
           card.className = 'glass-card news-card';
+          
+          let imgHtml = '';
+          if (item.image) {
+            imgHtml = `<img src="${item.image}" alt="${escapeHTML(item.title)}" style="width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 0.5rem;">`;
+          }
+          
           card.innerHTML = `
+            ${imgHtml}
             <span class="news-date">${item.date}</span>
             <h3>${escapeHTML(item.title)}</h3>
             <p>${escapeHTML(item.summary)}</p>
@@ -195,9 +202,17 @@ document.addEventListener('DOMContentLoaded', () => {
           
           let cardsHtml = '';
           tierSponsors.forEach(sponsor => {
+            let logoHtml = '';
+            const logoVal = sponsor.logo || '';
+            if (logoVal.startsWith('data:image/') || logoVal.includes('/') || logoVal.includes('.')) {
+              logoHtml = `<img src="${logoVal}" alt="${escapeHTML(sponsor.name)}" class="sponsor-logo-img" style="max-height: 55px; max-width: 160px; object-fit: contain;">`;
+            } else {
+              logoHtml = `<span class="sponsor-logo-text">${escapeHTML(logoVal || sponsor.name)}</span>`;
+            }
+
             cardsHtml += `
               <a href="${sponsor.link || '#'}" target="_blank" class="sponsor-card" title="${escapeHTML(sponsor.name)}">
-                <span class="sponsor-logo-text">${escapeHTML(sponsor.logo || sponsor.name)}</span>
+                ${logoHtml}
               </a>
             `;
           });
@@ -294,6 +309,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const robotSpecs = appData.robotSpecs;
     
+    // Set robot main image source
+    const robotMainImg = document.getElementById('robot-main-img');
+    if (robotMainImg && robotSpecs.image) {
+      robotMainImg.src = robotSpecs.image;
+    }
+    
     // DOM Elements
     const specName = document.getElementById('robot-spec-name');
     const specYear = document.getElementById('robot-spec-year');
@@ -352,10 +373,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const card = document.createElement('div');
       card.className = 'gallery-item';
       card.innerHTML = `
+        ${item.url ? `<img src="${item.url}" alt="${escapeHTML(item.title)}" class="gallery-img" style="width: 100%; height: 100%; object-fit: cover; transition: var(--transition-smooth);">` : `
         <div class="gallery-placeholder-img">
           <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
           <span>${escapeHTML(item.title)}</span>
-        </div>
+        </div>`}
         <div class="gallery-overlay">
           <h3 class="gallery-item-title">${escapeHTML(item.title)}</h3>
           <p class="gallery-item-desc">${escapeHTML(item.description || '')}</p>
@@ -378,6 +400,23 @@ document.addEventListener('DOMContentLoaded', () => {
     
     lightboxTitleText.textContent = item.title;
     lightboxDescText.textContent = item.description || '';
+    
+    const imgContainer = document.getElementById('lightbox-img-container');
+    if (imgContainer) {
+      if (item.url) {
+        imgContainer.innerHTML = `<img src="${item.url}" alt="${escapeHTML(item.title)}" style="max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px;">`;
+      } else {
+        imgContainer.innerHTML = `
+          <div class="lightbox-image-placeholder">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0-2-.9-2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+            </svg>
+            <span style="font-family: var(--font-title);">無相片預覽</span>
+          </div>
+        `;
+      }
+    }
+
     lightboxModal.classList.add('active');
   }
 

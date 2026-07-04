@@ -832,7 +832,8 @@ h1, h2, h3, h4, h5, h6 {
   opacity: 1;
 }
 
-.gallery-item:hover .gallery-placeholder-img {
+.gallery-item:hover .gallery-placeholder-img,
+.gallery-item:hover .gallery-img {
   transform: scale(1.05);
 }
 
