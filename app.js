@@ -137,8 +137,41 @@ document.addEventListener('DOMContentLoaded', () => {
   // HOME PAGE
   function buildHomePage() {
     populateSharedElements();
+
+    // Count-up animation for impact stats
+    function animateCountUp(el, target, suffix, duration) {
+      if (!el) return;
+      const start = 0;
+      const startTime = performance.now();
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease-out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(eased * target);
+        el.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    // Observe impact strip to trigger animation on first view
+    const impactStrip = document.querySelector('.impact-strip');
+    if (impactStrip) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            animateCountUp(document.getElementById('impact-schools'), 11, '', 1200);
+            animateCountUp(document.getElementById('impact-students'), 300, '+', 1400);
+            animateCountUp(document.getElementById('impact-hours'), 150, '+', 1200);
+            observer.disconnect();
+          }
+        });
+      }, { threshold: 0.4 });
+      observer.observe(impactStrip);
+    }
+
     
-    // Build News Section
     const newsGrid = document.getElementById('home-news-grid');
     if (newsGrid) {
       newsGrid.innerHTML = '';
