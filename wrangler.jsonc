@@ -14,13 +14,13 @@
     "run_worker_first": ["/api/*", "/admin/*"]
   },
 
-  // D1 資料庫。database_id 是「佔位字串」，請照 docs/BACKEND.md 執行 `wrangler d1 create gammaland-db`
-  // 後，把印出來的 id 貼到這裡。
+  // D1 資料庫（FRC 隊伍的 Cloudflare 帳號，亞太區）。資料表已套用 0001_init.sql。
+  // database_id 不是密鑰，可以放進 GitHub。
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "gammaland-db",
-      "database_id": "REPLACE_WITH_REAL_DATABASE_ID",
+      "database_id": "48ead562-4d00-495c-aa9c-42c24a34845b",
       "migrations_dir": "migrations"
     }
   ],
