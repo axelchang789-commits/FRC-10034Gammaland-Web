@@ -1,0 +1,36 @@
+// FRC 10034 Gammaland 官網的 Cloudflare 設定檔（可以放註解）
+// 這個檔案「不放任何密鑰」。密鑰與名單請照 docs/BACKEND.md 放在 Cloudflare 後台或 .dev.vars。
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gammaland",          // 暫用名稱，正式上線前可改
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+
+  // 靜態網頁（前端）放在 public/。
+  // /api/* 與 /admin/* 一律先交給 Worker（後台要先驗證身分），其他路徑直接送靜態檔。
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/admin/*"]
+  },
+
+  // D1 資料庫。database_id 是「佔位字串」，請照 docs/BACKEND.md 執行 `wrangler d1 create gammaland-db`
+  // 後，把印出來的 id 貼到這裡。
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gammaland-db",
+      "database_id": "REPLACE_WITH_REAL_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // 非密鑰的設定值。ENVIRONMENT 預設 production（本機用 .dev.vars 設成 dev）。
+  // CF_ACCESS_TEAM_DOMAIN：Zero Trust 團隊網域（例如 myteam.cloudflareaccess.com）
+  // CF_ACCESS_AUD：Access 應用程式的 AUD tag
+  // ADMIN_EMAILS / VIEWER_EMAILS：逗號分隔的 email 名單（可寫入／只能看）
+  // 這三項請到 Cloudflare 後台 Workers → Settings → Variables 設定（keep_vars 會保留不被部署蓋掉）。
+  "vars": { "ENVIRONMENT": "production" },
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

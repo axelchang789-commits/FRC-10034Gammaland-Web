@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>聯絡表單｜Gammaland 後台</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body data-page="contacts">
+  <header class="top glass">
+    <span class="brand">Gammaland <b>後台</b></span>
+    <nav class="nav" aria-label="後台選單"></nav>
+    <span class="who" id="who"></span>
+  </header>
+  <main class="wrap">
+  <section class="panel glass">
+    <h1>聯絡表單</h1>
+    <div class="bar">
+      <select id="status" aria-label="狀態篩選"></select>
+      <input type="search" id="q" placeholder="搜尋姓名、Email…" aria-label="搜尋" maxlength="60">
+      <button id="go" class="primary">查詢</button>
+      <a class="btn" id="csv" href="#">下載 CSV</a>
+    </div>
+    <p class="msgline" id="msg" role="status"></p>
+    <div class="tbl-wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <div class="pager"><button id="prev">上一頁</button><span id="pageinfo"></span><button id="next">下一頁</button></div>
+  </section>
+  </main>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

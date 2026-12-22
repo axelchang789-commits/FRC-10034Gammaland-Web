@@ -1,0 +1,6 @@
+# 靜態頁面的安全標頭（Cloudflare Workers 靜態資源支援 _headers）
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

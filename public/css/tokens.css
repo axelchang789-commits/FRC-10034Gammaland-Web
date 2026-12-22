@@ -1,0 +1,190 @@
+/* ==========================================================================
+   tokens.css：設計變數（顏色、圓角、動畫曲線）＋最基本的文字與無障礙樣式
+   Liquid Glass 設計系統。品牌色固定，淺色／深色用 html[data-theme] 切換。
+   參考「運動處方登記站 v2」的做法：全部用變數、深色另開一組變數、動畫曲線叫 --water。
+   ========================================================================== */
+
+:root {
+  /* ---- 品牌色（不要改） ---- */
+  --slate: #5885a2;   /* 只用在邊框、圖示、大字（白底對比只有 3.97:1） */
+  --sky:   #a2d2ec;   /* 主要按鈕、背景光暈 */
+  --beak:  #ff9b00;   /* 捐款按鈕（唯一強調色），上面一律放深字 */
+  --orange:#e06c00;   /* 捐款按鈕 hover */
+  --navy:  #0c1d28;   /* 主要文字、黃按鈕上的字 */
+
+  /* ---- 淺色主題 ---- */
+  --text: #0c1d28;
+  --text-2: #2d4759;          /* 次要文字（白底約 9:1） */
+  --link: #1b5c86;            /* 連結（白底約 7:1） */
+  --focus: #0c1d28;
+  --err: #b3261e;
+  --ok: #1b6e3c;
+
+  --bg-base: #f4fafd;
+  --bg-grad:
+    radial-gradient(ellipse 70% 55% at 8% 0%, rgba(162, 210, 236, .85), transparent 70%),
+    radial-gradient(ellipse 60% 55% at 96% 100%, rgba(88, 133, 162, .35), transparent 70%),
+    linear-gradient(180deg, #f4fafd, #d6ebf7);
+
+  /* 玻璃：裝飾（不放小字）／文字玻璃／實色後備 */
+  --glass-decor: rgba(255, 255, 255, .30);
+  --glass-text:  rgba(255, 255, 255, .80);
+  --glass-solid: rgba(255, 255, 255, .92);
+  --glass-border: rgba(255, 255, 255, .55);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .75);
+  --glass-band: rgba(255, 255, 255, .55);               /* 135° 白光帶 */
+  --glass-shadow: 0 10px 30px rgba(12, 29, 40, .12), 0 2px 6px rgba(12, 29, 40, .06);
+  --glass-shadow-sm: 0 4px 14px rgba(12, 29, 40, .10);
+
+  --field-bg: rgba(255, 255, 255, .92);
+  --field-border: #5885a2;
+  --line: rgba(12, 29, 40, .14);
+  --chip-bg: rgba(162, 210, 236, .45);
+  --todo-bg: rgba(255, 155, 0, .16);
+  --todo-line: #b26a00;
+  --hole: #f4fafd;
+  --seg1: #5885a2; --seg2: #a2d2ec; --seg3: #ff9b00; --seg4: #0c1d28;
+
+  --blur: 16px;
+  --sat: 1.35;
+
+  /* ---- 形狀與動畫 ---- */
+  --radius: 24px;
+  --radius-sm: 14px;
+  --pill: 999px;
+  --water: cubic-bezier(.2, .8, .2, 1);            /* 入場、面板、微互動共用 */
+  --water-soft: cubic-bezier(.22, .61, .36, 1);    /* 漣漪（沿用 v2） */
+  --t-micro: 180ms;      /* 微互動 150–200ms */
+  --t-enter: 250ms;      /* 入場 250ms */
+  --t-panel: 400ms;      /* 面板 350–450ms */
+
+  --maxw: 1160px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --nav-h: 60px;
+
+  --font: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", "Segoe UI", sans-serif;
+}
+
+/* 手機：模糊降到 8px */
+@media (max-width: 700px) {
+  :root { --blur: 8px; }
+}
+
+/* ---- 深色主題 ---- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --text: #e9f3f9;
+  --text-2: #b9d0de;
+  --link: #a2d2ec;
+  --focus: #a2d2ec;
+  --err: #ffb4ab;
+  --ok: #8fe0ae;
+
+  --bg-base: #0c1d28;
+  --bg-grad:
+    radial-gradient(ellipse 70% 55% at 96% 100%, rgba(88, 133, 162, .35), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 6% 0%, rgba(88, 133, 162, .18), transparent 70%),
+    linear-gradient(180deg, #0c1d28, #132d3d);
+
+  --glass-decor: rgba(19, 45, 61, .45);
+  --glass-text:  rgba(19, 45, 61, .82);
+  --glass-solid: rgba(19, 45, 61, .92);
+  --glass-border: rgba(162, 210, 236, .20);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .12);
+  --glass-band: rgba(255, 255, 255, .12);
+  --glass-shadow: 0 12px 34px rgba(0, 0, 0, .40), 0 2px 6px rgba(0, 0, 0, .25);
+  --glass-shadow-sm: 0 4px 14px rgba(0, 0, 0, .35);
+
+  --field-bg: rgba(8, 20, 29, .75);
+  --field-border: #7fa8c2;
+  --line: rgba(162, 210, 236, .20);
+  --chip-bg: rgba(162, 210, 236, .16);
+  --todo-bg: rgba(255, 155, 0, .16);
+  --todo-line: #ffb84d;
+  --hole: #132d3d;
+  --seg4: #dbe9f1;
+  --blur: 20px;
+}
+@media (max-width: 700px) {
+  html[data-theme="dark"] { --blur: 8px; }
+}
+
+/* ==========================================================================
+   基本重設與文字
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 88px; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--text);
+  background: var(--bg-base);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* 固定的背景漸層（用偽元素，捲動時不重繪） */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2;
+  background: var(--bg-grad);
+}
+/* 淡淡的冰紋線條：讓玻璃後面有東西可以透出來 */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    repeating-linear-gradient(115deg, transparent 0 46px, rgba(88, 133, 162, .07) 46px 47px),
+    radial-gradient(circle at 78% 22%, rgba(255, 255, 255, .45), transparent 22%),
+    radial-gradient(circle at 12% 70%, rgba(162, 210, 236, .35), transparent 26%);
+}
+html[data-theme="dark"] body::after {
+  background:
+    repeating-linear-gradient(115deg, transparent 0 46px, rgba(162, 210, 236, .06) 46px 47px),
+    radial-gradient(circle at 78% 22%, rgba(88, 133, 162, .22), transparent 24%),
+    radial-gradient(circle at 12% 70%, rgba(88, 133, 162, .16), transparent 28%);
+}
+
+h1, h2, h3, h4 { line-height: 1.3; margin: 0 0 .5em; font-weight: 800; letter-spacing: .01em; text-wrap: balance; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); }
+h2 { font-size: clamp(1.5rem, 3.6vw, 2.2rem); }
+h3 { font-size: 1.15rem; }
+p { margin: 0 0 1em; text-wrap: pretty; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+img { max-width: 100%; height: auto; display: block; }
+ul, ol { padding-left: 1.3em; margin: 0 0 1em; }
+small { font-size: .875rem; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+/* ==========================================================================
+   無障礙
+   ========================================================================== */
+/* 鍵盤焦點：粗外框＋外圈，淺色深色都清楚 */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+/* 跳到主要內容 */
+.skip {
+  position: fixed; left: 12px; top: -80px; z-index: 200;
+  padding: .7rem 1.1rem; min-height: 44px;
+  background: var(--navy); color: #fff; border-radius: var(--pill);
+  font-weight: 700; text-decoration: none;
+  transition: top var(--t-micro) var(--water);
+}
+.skip:focus { top: 12px; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 內嵌 SVG 圖示（用 <svg class="ic"><use href="#i-xxx"></use></svg>） */
+.ic {
+  width: 1.25em; height: 1.25em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* 沒有 JS 時，所有東西直接顯示（入場動畫只在 html.js 時才會先隱藏） */

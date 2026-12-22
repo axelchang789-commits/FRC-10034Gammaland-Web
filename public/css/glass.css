@@ -1,0 +1,239 @@
+/* ==========================================================================
+   glass.css：Liquid Glass 元件（玻璃卡、按鈕、膠囊標籤、表單欄位、展開收合）＋動畫＋後備
+   規則：
+   - 玻璃只有兩種：.glass-decor（裝飾，不放小字）、.glass（文字玻璃，放內文與表單）。
+   - 同一個畫面玻璃最多疊 2 層（背景 → 玻璃 → 內容）；玻璃裡面的小卡一律用 .inner（實色半透明，不再模糊）。
+   - 動畫只動 transform／opacity。
+   - #5885a2 只當邊框、圖示、大字；捐款按鈕是黃底深字，不用白字。
+   ========================================================================== */
+
+/* ---------- 玻璃卡 ---------- */
+.glass, .glass-decor {
+  position: relative;
+  isolation: isolate;                      /* 讓 ::before 的光帶留在卡片裡面 */
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+}
+.glass       { background: var(--glass-text); }
+.glass-decor { background: var(--glass-decor); }
+/* 135° 白光帶 */
+.glass::before, .glass-decor::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; pointer-events: none;
+  background: linear-gradient(135deg, var(--glass-band) 0%, transparent 38%);
+}
+/* 玻璃裡面的小卡：實色半透明，不模糊 */
+.inner {
+  background: var(--glass-solid);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+/* 不需要模糊的大量卡片（清單、FAQ）用實色，省效能 */
+.panel {
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-hi), var(--glass-shadow-sm);
+}
+
+/* ---------- 按鈕（膠囊、最小 44px） ---------- */
+.btn {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  min-height: 44px; padding: .6rem 1.4rem;
+  font: inherit; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none;
+  border: 1.5px solid transparent; border-radius: var(--pill);
+  color: var(--navy); cursor: pointer;
+  transition: transform var(--t-micro) var(--water), box-shadow var(--t-micro) var(--water), background-color var(--t-micro) var(--water);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: scale(.97); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .6; cursor: not-allowed; transform: none; }
+.btn-sm { min-height: 44px; padding: .45rem 1.1rem; font-size: .95rem; }
+.btn-lg { min-height: 52px; padding: .8rem 1.8rem; font-size: 1.05rem; }
+
+/* Primary：冰藍玻璃，深字 */
+.btn-primary {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 55%), var(--sky);
+  border-color: rgba(88, 133, 162, .65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), var(--glass-shadow-sm);
+}
+.btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 8px 20px rgba(88, 133, 162, .35); }
+
+/* Secondary：框線 */
+.btn-secondary {
+  background: transparent; color: var(--text);
+  border-color: var(--slate);
+}
+.btn-secondary:hover { background: var(--chip-bg); }
+html[data-theme="dark"] .btn-secondary { border-color: var(--sky); }
+
+/* Donate：嘴喙黃＋深字（禁白字），hover 橘 */
+.btn-donate {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 55%), var(--beak);
+  color: var(--navy);
+  border-color: rgba(224, 108, 0, .7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 14px rgba(224, 108, 0, .28);
+}
+.btn-donate:hover { background: var(--orange); color: var(--navy); }
+
+/* 水面漣漪（site.js 在按下處放 .rp，只動 transform／opacity） */
+.rp {
+  position: absolute; z-index: -1; width: 24px; height: 24px; margin: -12px 0 0 -12px;
+  border-radius: 50%; pointer-events: none;
+  border: 2px solid currentColor; opacity: .5;
+  animation: rp-go 700ms var(--water-soft) both;
+}
+@keyframes rp-go { from { transform: scale(.4); opacity: .5; } to { transform: scale(9); opacity: 0; } }
+
+/* 圖示按鈕（主題切換、選單） */
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0; flex: none;
+  color: var(--text); background: transparent; cursor: pointer;
+  border: 1.5px solid transparent; border-radius: 50%;
+  font: inherit;
+  transition: transform var(--t-micro) var(--water), background-color var(--t-micro) var(--water);
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-btn:hover { background: var(--chip-bg); }
+.icon-btn:active { transform: scale(.94); }
+.icon-btn .ic { width: 22px; height: 22px; }
+
+/* ---------- 膠囊標籤、待補提示 ---------- */
+.chip {
+  display: inline-flex; align-items: center; gap: .4em;
+  padding: .2rem .85rem; border-radius: var(--pill);
+  background: var(--chip-bg); color: var(--text);
+  border: 1px solid var(--line);
+  font-size: .875rem; font-weight: 700; line-height: 1.5;
+}
+/* 篩選用的膠囊按鈕 */
+button.chip { font-family: inherit; min-height: 44px; padding: .4rem 1.1rem; cursor: pointer;
+  transition: transform var(--t-micro) var(--water), background-color var(--t-micro) var(--water); }
+button.chip:hover { background: var(--sky); color: var(--navy); }
+button.chip:active { transform: scale(.97); }
+button.chip[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+html[data-theme="dark"] button.chip[aria-pressed="true"] { background: var(--sky); color: var(--navy); border-color: var(--sky); }
+
+/* 【待隊伍提供】：明顯的佔位標記 */
+.todo {
+  display: inline; padding: .1em .5em; border-radius: 8px;
+  background: var(--todo-bg); border: 1px dashed var(--todo-line);
+  color: var(--text); font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.todo-box {
+  padding: 1rem 1.2rem; border-radius: var(--radius-sm);
+  background: var(--todo-bg); border: 1.5px dashed var(--todo-line);
+  color: var(--text); font-weight: 600;
+}
+
+/* ---------- 表單 ---------- */
+.form-grid { display: grid; gap: 1.1rem 1.25rem; grid-template-columns: 1fr; }
+@media (min-width: 700px) {
+  .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid .full { grid-column: 1 / -1; }
+}
+.field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.field > label, .field > .label, legend { font-weight: 700; font-size: .95rem; }
+.req, .opt { font-weight: 600; font-size: .8rem; color: var(--text-2); margin-left: .35em; }
+.hint { font-size: .85rem; color: var(--text-2); margin: 0; }
+input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], select, textarea {
+  width: 100%; min-height: 48px; padding: .65rem .9rem;
+  font: inherit; color: var(--text);
+  background: var(--field-bg);
+  border: 1.5px solid var(--field-border); border-radius: 14px;
+  transition: border-color var(--t-micro) var(--water), box-shadow var(--t-micro) var(--water);
+}
+textarea { min-height: 140px; resize: vertical; line-height: 1.6; }
+select { appearance: none; -webkit-appearance: none; padding-right: 2.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%235885a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right .9rem center; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--err); border-width: 2px; }
+html[data-theme="dark"] input[type="date"] { color-scheme: dark; }
+.field-error { margin: 0; color: var(--err); font-weight: 600; font-size: .9rem; display: flex; gap: .4em; align-items: flex-start; }
+.field-error::before { content: "!"; flex: none; display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; margin-top: .2em;
+  border-radius: 50%; background: var(--err); color: var(--bg-base); font-size: .75rem; font-weight: 800; }
+.field-error[hidden] { display: none; }
+/* 勾選框：整列都可點，至少 44px */
+.check { display: flex; align-items: flex-start; gap: .7rem; min-height: 44px; padding: .4rem 0; cursor: pointer; }
+.check input { flex: none; width: 24px; height: 24px; margin: .1rem 0 0; accent-color: var(--slate); cursor: pointer; }
+.check span { line-height: 1.6; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.radio-row { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-status { padding: .9rem 1.1rem; border-radius: var(--radius-sm); font-weight: 600; border: 1.5px solid; }
+.form-status[hidden] { display: none; }
+.form-status.is-err { color: var(--err); border-color: var(--err); background: var(--glass-solid); }
+.form-status.is-ok  { color: var(--ok);  border-color: var(--ok);  background: var(--glass-solid); }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+.privacy-note { font-size: .875rem; color: var(--text-2); }
+
+/* ---------- 展開收合（FAQ、小辭典、公告） ---------- */
+details.acc { background: var(--glass-solid); border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+  box-shadow: var(--glass-shadow-sm); }
+details.acc + details.acc { margin-top: .7rem; }
+details.acc > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 52px; padding: .8rem 1.2rem; font-weight: 700;
+}
+details.acc > summary::-webkit-details-marker { display: none; }
+details.acc > summary::after {
+  content: ""; flex: none; width: 10px; height: 10px; margin-right: .2rem;
+  border-right: 2.5px solid var(--slate); border-bottom: 2.5px solid var(--slate);
+  transform: rotate(45deg); transition: transform var(--t-micro) var(--water);
+}
+details.acc[open] > summary::after { transform: rotate(-135deg); }
+details.acc > .acc-body { padding: 0 1.2rem 1.1rem; color: var(--text); }
+details.acc > .acc-body > :last-child { margin-bottom: 0; }
+
+/* ==========================================================================
+   動畫（只動 transform／opacity）
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* 捲動入場：html.js 才會先藏起來；起點不低於 .85，避免字在中途太淡 */
+  html.js .reveal { opacity: .85; transform: translateY(14px);
+    transition: opacity var(--t-enter) var(--water), transform var(--t-enter) var(--water);
+    transition-delay: var(--d, 0ms); }
+  html.js .reveal.in { opacity: 1; transform: none; }
+
+  /* 同頁狀態切換（捐款感謝、燈箱） */
+  @keyframes pop-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+  .pop-in { animation: pop-in var(--t-enter) var(--water) both; }
+}
+/* 減少動態：只留 150ms 淡入，其他全部關閉 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  @keyframes fade-only { from { opacity: 0; } to { opacity: 1; } }
+  .pop-in { animation: fade-only 150ms linear both !important; }
+  .rp { display: none; }
+}
+
+/* ==========================================================================
+   後備：不支援 backdrop-filter、減少透明度、低階裝置（.lite）→ 一律實色 .92
+   ========================================================================== */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass, .glass-decor, .nav-pill, .mobile-cta .bar { background: var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-decor, .nav-pill, .mobile-cta .bar, .nav-panel {
+    background: var(--glass-solid) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .glass::before, .glass-decor::before { display: none; }
+}
+html.lite .glass, html.lite .glass-decor, html.lite .nav-pill, html.lite .mobile-cta .bar, html.lite .nav-panel {
+  background: var(--glass-solid) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html.lite .glass::before, html.lite .glass-decor::before { display: none; }
+@media (prefers-contrast: more) {
+  :root { --glass-border: rgba(12, 29, 40, .55); }
+  html[data-theme="dark"] { --glass-border: rgba(162, 210, 236, .6); }
+}
+.form-grid { align-items: start; }

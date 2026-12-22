@@ -1,0 +1,12 @@
+# 本機開發用的設定範本：複製成 .dev.vars（這個檔不可以上傳 GitHub）再修改。
+# 本機測試：ENVIRONMENT=dev 時，DEV_ADMIN_EMAIL 代替 Cloudflare Access 登入。
+# 正式環境一律忽略 DEV_ADMIN_EMAIL。
+ENVIRONMENT=dev
+DEV_ADMIN_EMAIL=me@example.com
+ADMIN_EMAILS=me@example.com
+VIEWER_EMAILS=viewer@example.com
+# 正式環境才需要（本機 dev 模式用不到）：
+# CF_ACCESS_TEAM_DOMAIN=myteam.cloudflareaccess.com
+# CF_ACCESS_AUD=貼上 Access 應用程式的 AUD tag
+# 限流用的雜湊鹽（隨便一串亂碼，選填）：
+# RATE_SALT=change-me

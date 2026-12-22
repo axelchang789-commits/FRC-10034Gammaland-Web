@@ -1,0 +1,72 @@
+/* Gammaland 後台樣式（玻璃風格，自成一檔，不依賴前台 CSS）。
+   品牌色：slate #5885a2、sky #a2d2ec、beak #ff9b00、navy #0c1d28。 */
+:root {
+  --slate: #5885a2; --sky: #a2d2ec; --beak: #ff9b00; --navy: #0c1d28;
+  --glass: rgba(255,255,255,.58); --glass-line: rgba(255,255,255,.75);
+  --ok: #1f7a4d; --bad: #b3261e; --r: 16px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: var(--navy);
+  font: 16px/1.6 system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: radial-gradient(900px 500px at 10% -10%, var(--sky), transparent 60%),
+              radial-gradient(800px 500px at 100% 0%, #ffe2b3, transparent 55%),
+              linear-gradient(160deg, #e9f3f9, #f6f8fa);
+  background-attachment: fixed;
+}
+.glass {
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--r);
+  box-shadow: 0 8px 30px rgba(12,29,40,.10), inset 0 1px 0 rgba(255,255,255,.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgba(255,255,255,.92); } }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 14px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; margin-bottom: 14px; }
+.brand { font-weight: 700; color: var(--navy); margin-right: auto; }
+.brand b { color: var(--beak); }
+.nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.nav a { padding: 6px 12px; border-radius: 999px; color: var(--navy); text-decoration: none; border: 1px solid transparent; }
+.nav a:hover { background: rgba(255,255,255,.7); }
+.nav a[aria-current=page] { background: var(--navy); color: #fff; }
+.who { font-size: .85rem; color: #3b5568; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .78rem; background: var(--sky); color: var(--navy); }
+.badge.viewer { background: #ffe2b3; }
+.panel { padding: 16px; margin-bottom: 14px; }
+h1 { font-size: 1.35rem; margin: 0 0 10px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.bar > * { min-height: 44px; }
+input, select, button, .btn {
+  font: inherit; color: inherit; border-radius: 12px; border: 1px solid #9db3c2; padding: 8px 12px; background: rgba(255,255,255,.85);
+}
+input[type=search] { flex: 1 1 200px; min-width: 0; }
+button, .btn { cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+button.primary, .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+button:disabled, select:disabled, input:disabled { opacity: .55; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--beak); outline-offset: 2px; }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(12,29,40,.12); vertical-align: top; }
+th { white-space: nowrap; font-weight: 600; }
+td.msg { max-width: 320px; white-space: pre-wrap; word-break: break-word; }
+td input.note { width: 100%; min-width: 130px; min-height: 36px; padding: 4px 8px; }
+td select { min-height: 36px; padding: 4px 8px; }
+.st-pending, .st-new { color: #8a5a00; } .st-confirmed, .st-done, .st-contacted { color: var(--ok); } .st-rejected, .st-closed { color: #6b6b6b; }
+.pager { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 12px; }
+.msgline { min-height: 1.4em; font-size: .9rem; }
+.msgline.err { color: var(--bad); } .msgline.ok { color: var(--ok); }
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.card { padding: 16px; }
+.card h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.card .big { font-size: 1.8rem; font-weight: 700; }
+.card ul { list-style: none; padding: 0; margin: 6px 0 10px; }
+.empty { text-align: center; padding: 24px; color: #3b5568; }
+/* 手機：表格改成一筆一張卡片 */
+@media (max-width: 720px) {
+  table, thead, tbody, tr, th, td { display: block; }
+  thead { position: absolute; left: -9999px; }
+  tr { border: 1px solid rgba(12,29,40,.15); border-radius: 12px; margin-bottom: 10px; padding: 6px 4px; background: rgba(255,255,255,.5); }
+  td { border: 0; padding: 4px 10px; }
+  td::before { content: attr(data-label) "："; font-weight: 600; color: #3b5568; }
+  td.msg { max-width: none; }
+}

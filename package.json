@@ -1,0 +1,19 @@
+{
+  "name": "gammaland",
+  "private": true,
+  "version": "0.1.0",
+  "description": "FRC 10034 Gammaland 官網：Cloudflare Workers + D1 後端與簡易後台",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "test": "node scripts/verify-api.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
