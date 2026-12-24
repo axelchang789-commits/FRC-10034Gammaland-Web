@@ -1,0 +1,46 @@
+/* about.css：關於頁新增樣式（戰績時間軸、賽季規劃、影響力計畫、科技包）
+   沿用 tokens.css 的變數；手機優先。 */
+
+/* 數字小標（成立時間、人數等重點） */
+.facts { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.facts li { margin: 0; }
+
+/* 三個 FIRST 精神小標籤 */
+.values { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* ---------- 垂直時間軸（<ol>）：戰績與賽季規劃共用 ---------- */
+.timeline { list-style: none; margin: 0; padding: 0 0 0 28px; position: relative; display: grid; gap: 14px; }
+/* 左側的線 */
+.timeline::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 2px; background: var(--slate); opacity: .55; }
+.timeline > li { position: relative; margin: 0; padding: 1rem 1.2rem; }
+/* 節點圓點（glass 已佔用 li::before，所以改畫在內層） */
+/* 節點圓點：空心圈（用外框，不靠顏色區分） */
+.timeline > li > .tl-body::before {
+  content: ""; position: absolute; left: -26px; top: 1.35rem; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--bg-base); border: 3px solid var(--slate);
+}
+.timeline time, .timeline .when { display: inline-block; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--link); margin-right: .5rem; }
+.timeline h3 { font-size: 1.05rem; margin: .1rem 0 .4rem; }
+.timeline .awards { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.timeline .awards li { margin: 0; }
+/* 獎項標籤：前面加「★」，不只靠顏色 */
+.award { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .7rem; border-radius: var(--pill);
+  background: var(--chip-bg); border: 1px solid var(--slate); font-weight: 700; font-size: .92rem; }
+.award::before { content: "★"; }
+.rank { display: inline-flex; padding: .15rem .7rem; border-radius: var(--pill); border: 1px solid var(--line); font-weight: 600; font-size: .92rem; }
+.timeline .tl-body { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 860px) {
+  .timeline { padding-left: 40px; }
+  .timeline::before { left: 14px; }
+  .timeline > li > .tl-body::before { left: -34px; }
+}
+
+/* ---------- 年度影響力卡片 ---------- */
+.impact-month { display: inline-flex; margin-bottom: .6rem; }
+.kit-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .5rem; }
+@media (min-width: 560px) { .kit-list { grid-template-columns: 1fr 1fr; } }
+.kit-list li { margin: 0; padding: .7rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--glass-text); font-weight: 700; }
+.goal-list { margin: 0; padding-left: 1.3rem; display: grid; gap: .5rem; }
+.goal-list li::marker { color: var(--slate); font-weight: 800; }
+
+/* 入場動畫已由 glass.css 處理（.reveal）；這裡不另加動畫，因此天然遵守 prefers-reduced-motion */

@@ -220,15 +220,15 @@ details.acc > .acc-body > :last-child { margin-bottom: 0; }
    後備：不支援 backdrop-filter、減少透明度、低階裝置（.lite）→ 一律實色 .92
    ========================================================================== */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .glass, .glass-decor, .nav-pill, .mobile-cta .bar { background: var(--glass-solid); }
+  .glass, .glass-decor, .mobile-cta .bar { background: var(--glass-solid); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-decor, .nav-pill, .mobile-cta .bar, .nav-panel {
+  .glass, .glass-decor, .mobile-cta .bar, .nav-panel {
     background: var(--glass-solid) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   }
   .glass::before, .glass-decor::before { display: none; }
 }
-html.lite .glass, html.lite .glass-decor, html.lite .nav-pill, html.lite .mobile-cta .bar, html.lite .nav-panel {
+html.lite .glass, html.lite .glass-decor, html.lite html.lite .mobile-cta .bar, html.lite .nav-panel {
   background: var(--glass-solid) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 html.lite .glass::before, html.lite .glass-decor::before { display: none; }

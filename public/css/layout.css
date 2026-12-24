@@ -24,35 +24,29 @@ main { display: block; padding-top: calc(var(--nav-h) + 36px); }
   pointer-events: auto;
   display: flex; align-items: center; gap: .5rem;
   min-height: var(--nav-h); padding: 6px 8px 6px 12px;
-  background: var(--glass-text); border: 1px solid var(--glass-border); border-radius: var(--pill);
-  box-shadow: var(--glass-hi), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  /* 全透明浮島：沒有底色、邊框、陰影、模糊（參考運動處方站）；字用柔和光暈保持可讀 */
+  background: transparent; border: 1px solid transparent; border-radius: var(--pill);
+  box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
   transform-origin: 50% 0;
-  transition: transform var(--t-panel) var(--water), box-shadow var(--t-panel) var(--water);
+  transition: transform var(--t-panel) var(--water);
 }
-.site-header.is-scrolled .nav-pill { transform: scale(.94); box-shadow: var(--glass-hi), var(--glass-shadow-sm); }
+html[data-theme="dark"] .nav-pill { --bg-halo: rgba(12, 29, 40, .9); }
 
 .brand { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 800; white-space: nowrap; }
-.brand img { width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1.5px solid var(--slate); }
+.brand { flex: none; }
+.brand img { flex: none; width: 40px; height: 40px; object-fit: cover; aspect-ratio: 1; border-radius: 50%; background: #fff; border: 1.5px solid var(--slate); }
 .brand b { color: var(--link); font-weight: 800; }
 .brand-text { font-size: 1.05rem; letter-spacing: .01em; }
 
-.nav-links { display: none; list-style: none; margin: 0 0 0 auto; padding: 0; gap: 2px; align-items: center; }
-.nav-links a {
-  display: inline-flex; align-items: center; min-height: 44px; padding: .4rem .95rem;
-  color: var(--text); text-decoration: none; font-weight: 700; font-size: .975rem; border-radius: var(--pill);
-  transition: transform var(--t-micro) var(--water), background-color var(--t-micro) var(--water);
+/* 手機也用浮島（導覽由 dock.js 接管）：不再用全螢幕選單 */
+@media (max-width: 959px) {
+  .nav-pill { gap: .25rem; padding: 4px 6px; }
+  .brand-text { display: none; }
+  .brand img { width: 36px; height: 36px; }
+  /* 很窄的螢幕：寧可不顯示頭像，也不要把它擠扁 */
+  @media (max-width: 359px) { .brand { display: none; } }
+  .nav-toggle, .nav-panel { display: none !important; }
 }
-.nav-links a:hover { background: var(--chip-bg); }
-/* 目前頁面：底色＋粗體＋底線（不只靠顏色） */
-.nav-links a[aria-current="page"] { background: rgba(162, 210, 236, .6); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-html[data-theme="dark"] .nav-links a[aria-current="page"] { background: rgba(162, 210, 236, .22); }
-/* Dock 式放大：滑鼠移到的項目放大，左右鄰居小放大（只在有滑鼠的裝置，純 CSS） */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .nav-links li:hover > a { transform: scale(1.1); }
-  .nav-links li:hover + li > a, .nav-links li:has(+ li:hover) > a { transform: scale(1.04); }
-}
-
 .nav-actions { display: flex; align-items: center; gap: .25rem; margin-left: auto; }
 .nav-actions .btn-donate { display: none; }
 /* 主題切換圖示：淺色顯示月亮、深色顯示太陽 */
@@ -85,7 +79,6 @@ html[data-theme="dark"] #theme-toggle .i-moon { display: none; }
 body.menu-open { overflow: hidden; }
 
 @media (min-width: 960px) {
-  .nav-links { display: flex; }
   .nav-actions { margin-left: .5rem; }
   .nav-actions .btn-donate { display: inline-flex; }
   .nav-toggle, .nav-panel { display: none; }
@@ -247,6 +240,18 @@ table.spec tr:last-child th, table.spec tr:last-child td { border-bottom: 0; }
 @media (max-width: 559px) { .lb-stage { grid-template-columns: 44px 1fr 44px; } .lightbox .icon-btn { width: 44px; height: 44px; } }
 .lightbox[open] .lb-stage img { animation: lb-in var(--t-panel) var(--water) both; }
 @keyframes lb-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+/* 彈窗動畫（移植自 Plannize）：進場 pop-jelly-in（從 .7 倍彈到 1，略過衝）、離場 pop-out（.15 秒縮到 .9 倍淡出）；背景淡入淡出 */
+@keyframes pop-jelly-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes pop-out { to { opacity: 0; transform: scale(.9); } }
+@keyframes bd-in { from { opacity: 0; } }
+@keyframes bd-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open]::backdrop { animation: bd-in .22s ease both; }
+  .lightbox[open] .lb-stage figure, .lightbox[open] .lb-bar, .lightbox[open] .lb-cap { animation: pop-jelly-in .36s cubic-bezier(.34,1.56,.64,1) both; }
+  .lightbox[open] .lb-stage img { animation: none; }
+  .lightbox.closing .lb-stage, .lightbox.closing .lb-bar, .lightbox.closing .lb-cap { animation: pop-out .15s ease forwards; }
+  .lightbox.closing::backdrop { animation: bd-out .15s ease forwards; }
+}
 
 /* ==========================================================================
    贊助等級卡（第 2 張放大）
@@ -321,3 +326,15 @@ table.spec tr:last-child th, table.spec tr:last-child td { border-bottom: 0; }
 
 /* 燈箱開著時鎖住背景捲動 */
 html.lb-open { overflow: hidden; }
+
+/* ---------- 淺色／深色切換的水波（見 js/ripple.js） ---------- */
+html.rp-vt::view-transition-old(root), html.rp-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.rp-vt::view-transition-old(root) { z-index: 1; }
+html.rp-vt::view-transition-new(root) { z-index: 2; }
+.rp-halo { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; overflow: hidden; }
+/* 直徑 200px 的柔邊光環，放大到整個畫面；只有環帶有顏色，中心與外側都透明 */
+.rp-halo i { position: absolute; width: 200px; height: 200px; border-radius: 50%; will-change: transform, opacity; opacity: 0; transform: translate(-50%, -50%) scale(.01); }
+.rp-halo.to-dark .a { background: radial-gradient(closest-side, transparent 80%, rgba(162,210,236,.55) 94%, rgba(255,255,255,.0) 100%); filter: blur(6px); }
+.rp-halo.to-dark .b { background: radial-gradient(closest-side, transparent 70%, rgba(88,133,162,.28) 92%, transparent 100%); filter: blur(18px); }
+.rp-halo.to-light .a { background: radial-gradient(closest-side, transparent 80%, rgba(255,255,255,.9) 93%, transparent 100%); filter: blur(6px); }
+.rp-halo.to-light .b { background: radial-gradient(closest-side, transparent 70%, rgba(12,29,40,.22) 92%, transparent 100%); filter: blur(18px); }

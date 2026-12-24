@@ -28,9 +28,12 @@ export function withSecurity(response, path) {
   h.set('X-Frame-Options', 'DENY');
   // 只允許本站資源；行內樣式先放行（前端可能用到），不允許行內 script。
   h.set('Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
     "font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
-  if (path.startsWith('/api/') || path.startsWith('/admin')) h.set('Cache-Control', 'no-store');
+  // 公開的 /api/content 自己決定快取；其餘 /api、/admin 一律不快取
+  if ((path.startsWith('/api/') || path.startsWith('/admin')) && !(path === '/api/content' && h.has('Cache-Control'))) {
+    h.set('Cache-Control', 'no-store');
+  }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers: h });
 }
 

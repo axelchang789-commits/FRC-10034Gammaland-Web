@@ -1,0 +1,55 @@
+/* 換頁載入動畫：按下連結的瞬間就出現，新頁面載入完成後淡出。
+   尺寸全用 vmin／clamp，手機、平板、桌機、橫放都會自動縮放。 */
+#gl-loader {
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  display: grid; place-items: center;
+  background: rgba(12, 29, 40, .55);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  opacity: 0; visibility: hidden;
+  transition: opacity 120ms linear, visibility 0s linear 120ms;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+html[data-theme="light"] #gl-loader { background: rgba(240, 247, 252, .6); }
+html.gl-leaving #gl-loader, html.gl-arriving #gl-loader {
+  opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s;
+}
+/* 到達新頁面時不要再淡入，直接蓋住第一格畫面，再淡出 */
+html.gl-arriving #gl-loader { transition: none; }
+html.gl-arriving.gl-done #gl-loader { opacity: 0; visibility: hidden; transition: opacity 180ms linear, visibility 0s linear 180ms; }
+
+/* 載入場景：兩隻企鵝固定在畫面中間「原地走路」，腳下的冰面往後捲，看起來像一路往前走。
+   尺寸用 vmin／clamp：手機、平板、桌機、橫放都會自動縮放。 */
+#gl-loader .gl-scene { position: relative; width: clamp(240px, 70vmin, 460px); height: clamp(90px, 24vmin, 170px); overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+#gl-loader .gl-ground { position: absolute; left: 0; bottom: 0; width: calc(100% + 80px); height: clamp(5px, 1.2vmin, 8px); border-radius: 99px;
+  background: repeating-linear-gradient(90deg, rgba(162, 210, 236, .95) 0 40px, transparent 40px 56px, rgba(162, 210, 236, .55) 56px 70px, transparent 70px 80px); }
+#gl-loader .gl-walker { position: absolute; bottom: clamp(3px, .9vmin, 7px); width: clamp(52px, 15vmin, 96px); }
+#gl-loader .gl-walker.w1 { left: 22%; }
+#gl-loader .gl-walker.w2 { left: 52%; width: clamp(44px, 12.5vmin, 80px); }
+#gl-loader .gl-walker .pg { display: block; width: 100%; height: auto; overflow: visible; }
+html.gl-leaving #gl-loader .gl-ground, html.gl-arriving #gl-loader .gl-ground { animation: gl-ground .64s linear infinite; }
+html.gl-leaving #gl-loader .w2 .pg-sway, html.gl-arriving #gl-loader .w2 .pg-sway { animation-delay: -.15s; }
+@keyframes gl-ground { from { transform: translateX(0); } to { transform: translateX(-80px); } }
+
+/* 頂端進度條 */
+#gl-loader .gl-bar {
+  position: absolute; top: env(safe-area-inset-top); left: 0; height: clamp(3px, .6vmin, 4px); width: 100%;
+  background: linear-gradient(90deg, #a2d2ec, #ff9b00);
+  transform-origin: 0 50%; transform: scaleX(0);
+}
+html.gl-leaving #gl-loader .gl-bar { animation: gl-bar 2.4s cubic-bezier(.1, .7, .2, 1) forwards; }
+@keyframes gl-bar { from { transform: scaleX(0); } to { transform: scaleX(.92); } }
+
+#gl-loader .gl-text { position: absolute; left: 0; right: 0; top: calc(50% + clamp(60px, 15vmin, 110px));
+  text-align: center; font-size: clamp(.8rem, 2.4vmin, 1rem); letter-spacing: .08em; color: #eaf4fb; }
+html[data-theme="light"] #gl-loader .gl-text { color: #0c1d28; }
+
+/* 減少動態：不旋轉、不跑進度，只顯示靜態標誌 */
+@media (prefers-reduced-motion: reduce) {
+  #gl-loader, #gl-loader * { animation: none !important; transition-duration: 0s !important; }
+  html.gl-leaving #gl-loader .gl-bar { transform: scaleX(.5); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #gl-loader { -webkit-backdrop-filter: none; backdrop-filter: none; background: #0c1d28; }
+  html[data-theme="light"] #gl-loader { background: #f0f7fc; }
+}

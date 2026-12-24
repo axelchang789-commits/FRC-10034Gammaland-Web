@@ -1,0 +1,19 @@
+/* 贊助頁專用樣式：個人／企業／首席三類卡片與科技包 */
+.spons-common { margin-bottom: 1.25rem; }
+.spons-common h3 { margin-top: 0; }
+.spons-tiers { grid-template-columns: 1fr; align-items: stretch; }
+@media (min-width: 900px) { .spons-tiers { grid-template-columns: repeat(3, 1fr); } }
+.spons-tiers .tier.featured { transform: none; } /* 首席卡不放大，避免窄螢幕溢位 */
+.spons-tiers .tier h3, .spons-tiers .tier .price { overflow-wrap: anywhere; }
+.spons-tiers .tier .price { font-size: 1.15rem; }
+.tier-sub { margin: 0; color: var(--text-2); }
+/* 清單：用勾勾圖示＋文字，不只靠顏色 */
+.plist { list-style: none; padding: 0; margin: .5rem 0 1rem; display: grid; gap: .5rem; }
+.plist li { display: flex; gap: .55rem; align-items: flex-start; }
+.plist li .ic { flex: none; margin-top: .3em; width: 1.1em; height: 1.1em; color: var(--slate); }
+.plist li span { min-width: 0; overflow-wrap: anywhere; }
+.kit h2 { margin-top: .5rem; }
+.kit .btn, #fund-title ~ .btn { margin-top: .5rem; }
+@media (prefers-reduced-motion: reduce) {
+  .spons-tiers .tier, .kit, .spons-common { transition: none; animation: none; }
+}

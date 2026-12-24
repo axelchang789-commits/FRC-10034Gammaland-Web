@@ -1,0 +1,22 @@
+/* ==========================================================================
+   浮島材質：毛玻璃（使用者選定）
+   ========================================================================== */
+/* 毛玻璃（亞克力）：半透明白＋明顯的背景模糊與飽和度 */
+html .nav-pill {
+  background: linear-gradient(180deg, rgba(255,255,255,.52), rgba(255,255,255,.3));
+  border-color: rgba(255,255,255,.65);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 28px rgba(12,29,40,.12);
+}
+html[data-theme="dark"] .nav-pill {
+  background: linear-gradient(180deg, rgba(40,70,92,.5), rgba(12,29,40,.42));
+  border-color: rgba(255,255,255,.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 8px 28px rgba(0,0,0,.4);
+}
+/* 有底的材質不需要文字光暈 */
+html .nav-pill :is(.brand, .nav a, .icon-btn) { text-shadow: none; }
+@media (prefers-reduced-transparency: reduce) {
+  html .nav-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-solid, #f4f9fd); background-image: none; }
+  html[data-theme="dark"] .nav-pill { background: #12293a; }
+}
+

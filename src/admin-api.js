@@ -37,7 +37,7 @@ const RESOURCES = {
   },
 };
 
-function requireWrite(admin) {
+export function requireWrite(admin) {
   if (admin.role !== 'admin') throw new ApiError(403, '沒有權限');
 }
 
@@ -57,7 +57,7 @@ function buildWhere(res, url) {
   return { sql: where.length ? 'WHERE ' + where.join(' AND ') : '', args };
 }
 
-async function audit(db, admin, action, table, id) {
+export async function audit(db, admin, action, table, id) {
   await db.prepare('INSERT INTO audit_log (created_at, actor_email, action, target_table, target_id) VALUES (?,?,?,?,?)')
     .bind(nowIso(), admin.email, action, table, id ?? null).run();
 }

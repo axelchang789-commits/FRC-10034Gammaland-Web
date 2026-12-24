@@ -1,6 +1,9 @@
 // 驗證與純函式（不碰資料庫、不用網路），方便用 node 直接測試。
 // 規則：所有字串先去除前後空白與控制字元，再檢查長度與格式。
 
+// 值對應（前台顯示文字）：cub=個人贊助、crystal=企業贊助、polar=首席贊助（10 萬元以上）、
+// undecided=還沒決定／其他（含科技包認領）、guardian=舊版等級（表單不再顯示，後端仍允許）。
+// 值不可改：D1 資料表有 CHECK 限制，要改需做 migration。
 export const TIERS = ['cub', 'crystal', 'guardian', 'polar', 'undecided'];
 export const CONTACT_CATEGORIES = ['join', 'sponsor', 'media', 'other'];
 

@@ -9,7 +9,12 @@
   var doc = document, root = doc.documentElement;
   var mq = function (q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } };
   var reduce = mq('(prefers-reduced-motion: reduce)');
-  var DATA = (window.getGammalandData && window.getGammalandData()) || window.GammalandDefaultData || {};
+  // 內容來源：content.js（後台 API，退回 data.js）；content.js 沒載入時直接用 data.js
+  var GL = window.GLContent;
+  function getData() { return (GL && GL.data) || (window.getGammalandData && window.getGammalandData()) || window.GammalandDefaultData || {}; }
+  function onContent(fn) {
+    if (GL && GL.ready) { GL.ready.then(fn); doc.addEventListener('gl:content', function () { fn(); }); } else fn();
+  }
   var page = doc.body.getAttribute('data-page');
 
   // 小工具：建立元素
@@ -43,9 +48,12 @@
   if (themeBtn) {
     themeBtn.addEventListener('click', function () {
       var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('gl-theme', next); } catch (e) { /* 無痕模式存不了也沒關係 */ }
-      syncThemeBtn();
+      var apply = function () {
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('gl-theme', next); } catch (e) { /* 無痕模式存不了也沒關係 */ }
+        syncThemeBtn();
+      };
+      if (window.GLTheme) window.GLTheme(themeBtn, apply); else apply();
     });
   }
   // 沒有手動選過的話，跟著系統設定變化
@@ -139,19 +147,12 @@
     s.addEventListener('animationend', function () { if (s.parentNode) s.parentNode.removeChild(s); });
   });
 
-  /* ---------- 社群連結（來自 data.js） ---------- */
-  var social = (DATA.teamInfo && DATA.teamInfo.socialLinks) || {};
-  $$('[data-social]').forEach(function (a) {
-    var k = a.getAttribute('data-social'), v = social[k];
-    if (!v || v === '#') return;
-    if (k === 'email') { a.setAttribute('href', 'mailto:' + v); if (a.hasAttribute('data-text')) a.textContent = v; }
-    else a.setAttribute('href', v);
-  });
+  /* 社群連結與 Email：由 content.js 依 data-social／data-setting 套用（預設值就是 HTML 裡寫好的連結） */
 
   /* ---------- 公告（首頁） ---------- */
   var newsBox = $('#news-list');
-  if (newsBox) {
-    var list = (DATA.news || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 3);
+  function renderNews() {
+    var list = (getData().news || []).slice(0, 3);
     newsBox.textContent = '';
     if (!list.length) newsBox.appendChild(el('p', 'panel pad', '目前沒有公告，之後會在這裡更新。'));
     list.forEach(function (n, i) {
@@ -164,11 +165,12 @@
       newsBox.appendChild(d);
     });
   }
+  if (newsBox) onContent(renderNews);
 
   /* ---------- 贊助商牆（沒有贊助商時顯示邀請卡） ---------- */
   var wall = $('#sponsor-wall');
-  if (wall) {
-    var sp = DATA.sponsors || [];
+  function renderWall() {
+    var sp = getData().sponsors || [];
     wall.textContent = '';
     if (sp.length) {
       var g = el('div', 'grid logo-wall');
@@ -191,10 +193,11 @@
       card.appendChild(txt); card.appendChild(a); wall.appendChild(card);
     }
   }
+  if (wall) onContent(renderWall);
 
   /* ---------- 機器人規格 ---------- */
   var specBody = $('#spec-body');
-  var robot = DATA.robotSpecs || {};
+  var robot = getData().robotSpecs || {};
   if (specBody) {
     specBody.textContent = '';
     (robot.details || []).forEach(function (r) {
@@ -240,76 +243,4 @@
     });
   }
 
-  /* ---------- 相簿：篩選＋瀑布流＋燈箱 ---------- */
-  var grid = $('#gal-grid');
-  if (grid) {
-    var CAT = { competition: '比賽', outreach: '推廣活動', build: '製作過程', team: '團隊生活' };
-    var real = (DATA.gallery || []).filter(function (p) { return p && p.url; });
-    // 照片不夠時用佔位卡補到 6 張（會明確標示待提供）
-    var phCats = ['outreach', 'competition', 'team', 'build', 'outreach', 'competition'];
-    var holders = [];
-    for (var i = 0; real.length + holders.length < 6; i++) holders.push({ ph: true, category: phCats[i % phCats.length], h: [220, 280, 190, 250, 210, 270][i % 6] });
-    var all = real.concat(holders);
-    var filt = 'all', current = [], lastOpener = null, idx = 0;
-    var status = $('#gal-status');
-
-    var lb = $('#lightbox'), lbImg = $('#lb-img'), lbT = $('#lb-title'), lbD = $('#lb-desc'), lbC = $('#lb-count');
-    function show(i) {
-      if (!current.length) return;
-      idx = (i + current.length) % current.length;
-      var p = current[idx];
-      lbImg.src = p.url; lbImg.alt = p.title + (p.description ? '：' + p.description : '');
-      lbT.textContent = p.title || ''; lbD.textContent = p.description || '';
-      lbC.textContent = (idx + 1) + ' / ' + current.length;
-      var multi = current.length > 1;
-      $('#lb-prev').hidden = !multi; $('#lb-next').hidden = !multi;
-    }
-    function openLb(i, opener) {
-      if (!lb || typeof lb.showModal !== 'function') return;
-      lastOpener = opener; show(i); lb.showModal(); root.classList.add('lb-open'); $('#lb-close').focus();
-    }
-    if (lb) {
-      $('#lb-close').addEventListener('click', function () { lb.close(); });
-      $('#lb-prev').addEventListener('click', function () { show(idx - 1); });
-      $('#lb-next').addEventListener('click', function () { show(idx + 1); });
-      lb.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowLeft') { show(idx - 1); } else if (e.key === 'ArrowRight') { show(idx + 1); }
-      });
-      lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
-      lb.addEventListener('close', function () { root.classList.remove('lb-open'); if (lastOpener && lastOpener.focus) lastOpener.focus(); });
-    }
-
-    function render() {
-      grid.textContent = '';
-      current = [];
-      var shown = all.filter(function (p) { return filt === 'all' || p.category === filt; });
-      shown.forEach(function (p) {
-        if (p.ph) {
-          var c = el('div', 'photo-ph photo-card'); c.style.setProperty('--h', p.h + 'px');
-          c.appendChild(icon('image'));
-          c.appendChild(el('span', null, '【待隊伍提供】活動照片'));
-          c.appendChild(el('span', 'tag', CAT[p.category] || ''));
-          grid.appendChild(c);
-        } else {
-          var k = current.length; current.push(p);
-          var b = el('button', 'photo'); b.type = 'button';
-          b.setAttribute('aria-label', '放大檢視：' + p.title);
-          var im = el('img'); im.src = p.url; im.alt = p.title + (p.description ? '：' + p.description : ''); im.loading = 'lazy'; im.decoding = 'async';
-          b.appendChild(im); b.appendChild(el('span', 'cap', p.title));
-          b.addEventListener('click', (function (n, btn) { return function () { openLb(n, btn); }; })(k, b));
-          grid.appendChild(b);
-        }
-      });
-      if (!shown.length) grid.appendChild(el('p', 'panel pad', '這個分類目前還沒有照片。'));
-      if (status) status.textContent = '顯示 ' + (CAT[filt] || '全部') + '，共 ' + shown.length + ' 張（含待補佔位卡）';
-    }
-    $$('#gal-filters [data-filter]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        filt = b.getAttribute('data-filter');
-        $$('#gal-filters [data-filter]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        render();
-      });
-    });
-    render();
-  }
 })();

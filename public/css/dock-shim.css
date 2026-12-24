@@ -1,0 +1,10 @@
+/* 處方站 dock.css 用到的變數，對應到本站的色彩（淺色／深色） */
+:root { --card: #ffffff; --brand: #5885a2; --brand-d: #3f6a85; --text-link: var(--link); --text-on: #ffffff; --text-2: #3b5566; --r-pill: 999px; --focus: #e06c00;
+  --lit: #fff; --shade: #0c1d28; --float-gap: 0px; --avatar-zone: 0px;
+  --wd-edge: color-mix(in srgb, var(--card) 80%, transparent); --wd-hi: color-mix(in srgb, var(--card) 94%, transparent); --wd-low: color-mix(in srgb, var(--card) 55%, transparent);
+  --wd-rim: color-mix(in srgb, var(--card) 8%, transparent); --wd-glow: color-mix(in srgb, var(--card) 95%, transparent); --wd-ink: color-mix(in srgb, var(--text) 24%, transparent); }
+html[data-theme="dark"] { --card: #132d3d; --brand: #a2d2ec; --brand-d: #7fb9db; --text-on: #0c1d28; --text-2: #b7ccd9; --focus: #ff9b00; --lit: #a2d2ec; }
+.nav-pill.top { --io-x: 50%; }
+.top-expand { z-index: 61; }
+.nav-pill.top > .nav { flex: 1 1 0; min-width: 0; }
+@media (max-width: 959px) { .nav-pill.top { gap: .25rem; } }

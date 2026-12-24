@@ -7,11 +7,11 @@
   "compatibility_date": "2026-12-01",
 
   // 靜態網頁（前端）放在 public/。
-  // /api/* 與 /admin/* 一律先交給 Worker（後台要先驗證身分），其他路徑直接送靜態檔。
+  // /api/*、/admin/*、/media/* 一律先交給 Worker（後台要先驗證身分、圖片要從 R2 讀），其他路徑直接送靜態檔。
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/admin/*"]
+    "run_worker_first": ["/api/*", "/admin/*", "/media/*"]
   },
 
   // D1 資料庫（FRC 隊伍的 Cloudflare 帳號，亞太區）。資料表已套用 0001_init.sql。
@@ -23,6 +23,14 @@
       "database_id": "48ead562-4d00-495c-aa9c-42c24a34845b",
       "migrations_dir": "migrations"
     }
+  ],
+
+  // R2 圖片儲存（後台上傳的贊助商 Logo、活動照片）。
+  // 第一次使用前要先建立 bucket（只需做一次）：  npx wrangler r2 bucket create gammaland-media
+  // 沒建立就部署會失敗；本機 npm run dev 會自動用本機模擬的 R2，不需要建立。
+  // 圖片網址是 /media/<key>，由 Worker 從 R2 讀出（見 src/content-api.js）。
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "gammaland-media" }
   ],
 
   // 非密鑰的設定值。ENVIRONMENT 預設 production（本機用 .dev.vars 設成 dev）。

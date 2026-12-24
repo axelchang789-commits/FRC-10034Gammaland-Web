@@ -70,3 +70,18 @@ td select { min-height: 36px; padding: 4px 8px; }
   td::before { content: attr(data-label) "："; font-weight: 600; color: #3b5568; }
   td.msg { max-width: none; }
 }
+
+/* ---- 深色模式（跟隨系統） ---- */
+@media (prefers-color-scheme: dark) {
+  :root { --glass: rgba(20,38,52,.62); --glass-line: rgba(255,255,255,.14); --ok: #6fd6a0; --bad: #ff8f86; }
+  body { color: #e6eef3; background: radial-gradient(900px 500px at 10% -10%, #1c3a50, transparent 60%), radial-gradient(800px 500px at 100% 0%, #3a2a10, transparent 55%), linear-gradient(160deg, #0a1720, #0f1f2b); background-attachment: fixed; }
+  .brand { color: #e6eef3; }
+  .nav a { color: #e6eef3; } .nav a:hover { background: rgba(255,255,255,.12); }
+  .nav a[aria-current=page] { background: var(--sky); color: var(--navy); }
+  .who, .empty, td::before { color: #b5c9d6; }
+  .badge { color: var(--navy); }
+  input, select, button, .btn, textarea { background: rgba(10,23,32,.7); border-color: #4b6577; color: #e6eef3; }
+  button.primary, .btn.primary { background: var(--sky); color: var(--navy); border-color: var(--sky); }
+  th, td { border-bottom-color: rgba(255,255,255,.14); }
+  tr { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.14); }
+}

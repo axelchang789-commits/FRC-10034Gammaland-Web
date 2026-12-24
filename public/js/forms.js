@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var doc = document;
-  var EMAIL = 'frc10034@gmail.com';
+  var EMAIL = 'gammaland10034@gmail.com';
   var NET_MSG = '網路好像不太穩，這次沒有送出。請檢查網路後再試一次，或直接寄信到 ' + EMAIL + '。';
 
   /* ---------- 小工具 ---------- */
@@ -55,7 +55,7 @@
       var p = val(f, 'phone');
       if (!p) er.phone = '請填寫電話。';
       else if (!/^[0-9+\-()#\s]+$/.test(p) || p.replace(/\D/g, '').length < 8) er.phone = '電話格式不正確，請填 8 碼以上的數字，例如 0912-345-678。';
-      if (!val(f, 'tier')) er.tier = '請選擇意向等級（還沒決定可選「尚未決定」）。';
+      if (!val(f, 'tier')) er.tier = '請選擇贊助意向（還沒決定可選「還沒決定／其他」）。';
       var msg = val(f, 'message');
       if (!msg) er.message = '請簡單留言，說明想合作的方式或問題。'; else if (msg.length < 5) er.message = '留言再多寫一點點（至少 5 個字）。';
       if (!checked(f, 'consent')) er.consent = '請先勾選同意個人資料的使用說明。';

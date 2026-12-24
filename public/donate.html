@@ -28,26 +28,34 @@ if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-sch
 d.setAttribute('data-theme',t)})();
 </script>
 <link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/loader.css">
+<link rel="stylesheet" href="css/penguins.css">
+<link rel="stylesheet" href="css/dock-shim.css">
+<link rel="stylesheet" href="css/dock.css">
+<link rel="stylesheet" href="css/material.css">
+<script src="js/loader.js"></script>
+<script src="js/content.js"></script>
 <link rel="stylesheet" href="css/glass.css">
 <link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/donate.css">
 </head>
 <body data-page="donate">
 <a class="skip" href="#main">跳到主要內容</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol><symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol><symbol id="i-school" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5a5 5 0 0 1 4.5 5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="4 2.2"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M18.5 8.5a5 5 0 0 1 0 7"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4"/></symbol><symbol id="i-hook" viewBox="0 0 24 24"><path d="M12 3v10a4 4 0 1 1-4 4"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol><symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.7 2.7-2.3-.7-.7-2.3z"/></symbol></svg>
 <header class="site-header" id="site-header">
   <div class="nav-wrap">
-    <nav class="nav-pill" aria-label="主選單">
+    <div class="nav-pill top">
       <a class="brand" href="index.html" aria-label="FRC 10034 Gammaland 首頁"><img src="img/logo-mark.png" alt="" width="40" height="40"><span class="brand-text">Gammaland <b>10034</b></span></a>
-      <ul class="nav-links"><li><a href="index.html">首頁</a></li><li><a href="about.html">關於</a></li><li><a href="robot.html">機器人</a></li><li><a href="gallery.html">照片</a></li><li><a href="sponsors.html">贊助</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">聯絡</a></li></ul>
+      <nav id="nav" class="nav dk" aria-label="主選單"><a href="index.html">首頁</a><a href="about.html">關於我們</a><a href="products.html">產品</a><a href="sponsors.html">贊助</a><a href="faq.html">FAQ</a><a href="contact.html">聯絡</a></nav>
       <div class="nav-actions">
         <a class="btn btn-donate btn-sm" href="donate.html"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-heart"/></svg>捐款支持</a>
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="切換淺色或深色模式" aria-pressed="false"><svg class="ic i-moon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><svg class="ic i-sun" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></button>
         <button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-panel" aria-label="開啟選單"><svg class="ic i-menu" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><svg class="ic i-close" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
       </div>
-    </nav>
+    </div>
   </div>
   <div class="nav-panel" id="nav-panel">
-    <ul><li><a href="index.html">首頁<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="about.html">關於我們<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="robot.html">機器人技術<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="gallery.html">活動照片<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="sponsors.html">贊助夥伴<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="donate.html" aria-current="page">捐款<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="faq.html">FAQ 與小辭典<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="contact.html">聯絡我們<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li></ul>
+    <ul><li><a href="index.html">首頁<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="about.html">關於我們<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="products.html">產品<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="sponsors.html">贊助夥伴<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="donate.html" aria-current="page">捐款<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="faq.html">FAQ 與小辭典<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="contact.html">聯絡我們<svg class="ic " aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li></ul>
     <div class="panel-cta">
       <a class="btn btn-primary btn-lg" href="sponsors.html">成為贊助夥伴</a>
       <a class="btn btn-donate btn-lg" href="donate.html"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-heart"/></svg>捐款支持</a>
@@ -55,7 +63,7 @@ d.setAttribute('data-theme',t)})();
     <div class="panel-social social">
       <a href="https://www.instagram.com/frc_10034/" data-social="instagram" target="_blank" rel="noopener noreferrer"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-instagram"/></svg>Instagram</a>
       <a href="https://github.com/frc10034" data-social="github" target="_blank" rel="noopener noreferrer"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-github"/></svg>GitHub</a>
-      <a href="mailto:frc10034@gmail.com" data-social="email"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>Email</a>
+      <a href="mailto:gammaland10034@gmail.com" data-social="email"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>Email</a>
     </div>
   </div>
 </header>
@@ -64,21 +72,51 @@ d.setAttribute('data-theme',t)})();
 <section class="page-hero"><div class="wrap"><div class="glass reveal">
   <span class="chip eyebrow">捐款支持</span>
   <h1>支持 Gammaland</h1>
-  <p class="lead" style="margin-bottom:0">你的支持會用在比賽零件、報名與交通、到各校推廣。本網站只顯示轉帳帳號與收回報資料，不經手任何金流。</p>
+  <p class="lead" style="margin-bottom:0">你的支持會用在機器人研發、賽事報名與行程、團隊培訓與科技教育推廣。本網站只顯示轉帳帳號與收回報資料，不經手任何金流。</p>
 </div></div></section>
 <section class="section wrap" aria-labelledby="use-title">
-  <div class="glass pad reveal"><h2 id="use-title">你的支持會用在哪裡</h2><div class="funds">
-  <div class="donut" role="img" aria-label="資金用途圓餅圖（示意）：零件與材料 40%、報名與交通 30%、推廣活動 20%、其他營運 10%"></div>
-  <div>
-    <ul class="legend">
-      <li><i class="s1"></i>零件與材料<span class="pct">40%</span></li>
-      <li><i class="s2"></i>報名與交通<span class="pct">30%</span></li>
-      <li><i class="s3"></i>推廣活動<span class="pct">20%</span></li>
-      <li><i class="s4"></i>其他營運<span class="pct">10%</span></li>
-    </ul>
-    <p class="hint" style="margin-top:1rem"><strong>以上是示意比例，不是實際數字。</strong> <span class="todo">【待隊伍提供】實際資金用途項目與比例</span></p>
+  <div class="glass pad reveal" id="budget"><h2 id="use-title">經費規劃（2026–2027 賽季預算）</h2>
+  <p class="hint bud-note"><strong>以下是預算目標，不是已募得的金額。</strong>預算總計 NT$2,540,000，共 8 項。資料來源：2027 年度贊助企劃書。百分比為四捨五入。</p>
+  <div class="bud" role="group" aria-label="經費規劃長條圖與明細，每個項目都附金額與百分比">
+    <h3 class="bud-group">機器人研發與工具<span>小計 NT$1,400,000</span></h3>
+    <ol class="bud-list g1" start="1">
+      <li><div class="bud-top"><span class="bud-name">機器人核心零件費</span><span class="bud-val"><b>NT$300,000</b><span class="bud-pct">12%</span></span></div>
+        <div class="bud-bar" aria-hidden="true"><i style="width:11.81%"></i></div>
+        <p class="bud-desc">Swerve 底盤模組、馬達（NEO/Kraken）、Spark Max/Flex 控制器、Limelight 視覺模組</p></li>
+      <li><div class="bud-top"><span class="bud-name">機器人結構與耗材</span><span class="bud-val"><b>NT$100,000</b><span class="bud-pct">4%</span></span></div>
+        <div class="bud-bar" aria-hidden="true"><i style="width:3.94%"></i></div>
+        <p class="bud-desc">鋁方管、板材加工、3D 列印耗材（PLA/PETG）、傳動皮帶、齒輪、螺絲配件、線材與端子接頭</p></li>
+      <li><div class="bud-top"><span class="bud-name">大型工具與設備</span><span class="bud-val"><b>NT$1,000,000</b><span class="bud-pct">39%</span></span></div>
+        <div class="bud-bar" aria-hidden="true"><i style="width:39.37%"></i></div>
+        <p class="bud-desc">新增 CNC 加工機／銑床、雷射切割器、增購 3D 列印機、工具櫃、加工桌面</p></li>
+    </ol>
+    <h3 class="bud-group">賽事報名與行程費用<span>小計 NT$480,000</span></h3>
+    <ol class="bud-list g2" start="4">
+      <li><div class="bud-top"><span class="bud-name">區域賽參賽費用</span><span class="bud-val"><b>NT$300,000</b><span class="bud-pct">12%</span></span></div>
+        <div class="bud-bar" aria-hidden="true"><i style="width:11.81%"></i></div>
+        <p class="bud-desc">FIRST 官方區域賽註冊報名費（約 $9,300 USD）</p></li>
+      <li><div class="bud-top"><span class="bud-name">休士頓決賽報名與交通費</span><span class="bud-val"><b>NT$180,000</b><span class="bud-pct">7%</span></span></div>
+        <div class="bud-bar" aria-hidden="true"><i style="width:7.09%"></i></div>
+        <p class="bud-desc">錦標賽註冊費（約 $5,700 USD）</p></li>
+    </ol>
+    <h3 class="bud-group">團隊培訓與指導<span>小計 NT$150,000</span></h3>
+    <ol class="bud-list g3" start="6">
+      <li><div class="bud-top"><span class="bud-name">專業講師與教練費</span><span class="bud-val"><b>NT$150,000</b><span class="bud-pct">6%</span></span></div>
+        <div class="bud-bar" aria-hidden="true"><i style="width:5.91%"></i></div>
+        <p class="bud-desc">機構設計加工課程講師、程式設計講師、課程規劃講師</p></li>
+    </ol>
+    <h3 class="bud-group">推廣與場地維護<span>小計 NT$510,000</span></h3>
+    <ol class="bud-list g4" start="7">
+      <li><div class="bud-top"><span class="bud-name">科技教育推廣費用</span><span class="bud-val"><b>NT$500,000</b><span class="bud-pct">20%</span></span></div>
+        <div class="bud-bar" aria-hidden="true"><i style="width:19.69%"></i></div>
+        <p class="bud-desc">社區／國中小 STEM 推廣活動材料、營隊器材、推廣交通與宣傳品</p></li>
+      <li><div class="bud-top"><span class="bud-name">工作室設備增購</span><span class="bud-val"><b>NT$10,000</b><span class="bud-pct">不到 1%</span></span></div>
+        <div class="bud-bar" aria-hidden="true"><i style="width:0.60%"></i></div>
+        <p class="bud-desc">製作賽季官方場地元件、比賽用地毯、水冷扇</p></li>
+    </ol>
   </div>
-</div></div>
+  <p class="bud-total"><span>預算總計（8 項）</span><b>NT$2,540,000</b></p>
+</div>
 </section>
 
 <section class="section wrap" id="how" aria-labelledby="how-title">
@@ -89,15 +127,17 @@ d.setAttribute('data-theme',t)})();
       <h3>轉帳到這個帳戶</h3>
       <div class="account">
         <dl>
-          <div><dt>銀行（含代碼）</dt><dd><span class="todo">【待確認】銀行名稱與代碼</span></dd></div>
-          <div><dt>戶名</dt><dd><span class="todo">【待確認】學校或家長會戶名</span></dd></div>
-          <div><dt>帳號</dt><dd><code id="acct-no" data-copy="【待確認】帳號"><span class="todo">【待確認】帳號</span></code></dd></div>
+          <div><dt>收款對象（戶名）</dt><dd data-setting="bank_holder">宜蘭縣慈心華德福教育實驗級中等學校家長會</dd></div>
+          <div><dt>銀行名稱</dt><dd data-setting="bank_name">中華民國農會</dd></div>
+          <div><dt>代號</dt><dd data-setting="bank_code">912</dd></div>
+          <div><dt>帳號</dt><dd><code id="acct-no" data-setting="bank_account">91201-01-015889-3</code></dd></div>
         </dl>
         <div class="copy-row">
           <button type="button" class="btn btn-primary" id="copy-btn" data-target="acct-no"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>複製帳號</button>
           <span class="copy-ok" id="copy-ok" role="status" aria-live="polite"></span>
         </div>
         <p class="hint">轉帳方式不限：網銀、ATM、臨櫃都可以。</p>
+        <p class="hint"><strong>匯款後請回到本頁填寫「捐款回報表單」</strong>，以便寄送收據、感謝狀與禮物。</p>
       </div>
     </div>
 
@@ -134,7 +174,7 @@ d.setAttribute('data-theme',t)})();
       <ol>
         <li>隊伍對照後五碼、金額與日期。</li>
         <li>核對無誤後標記「已確認」，並寄出確認信。</li>
-        <li>需要收據的話，依學校或家長會的規定開立。</li>
+        <li>隊伍會開立捐款收據；需要收據的話，請在表單勾選並填寫抬頭。</li>
       </ol>
       <div class="hero-actions"><a class="btn btn-primary" href="index.html">回首頁</a><a class="btn btn-secondary" href="https://www.instagram.com/frc_10034/" target="_blank" rel="noopener noreferrer" data-social="instagram">追蹤 Instagram</a></div>
     </div>
@@ -144,10 +184,10 @@ d.setAttribute('data-theme',t)})();
 <section class="section wrap" aria-labelledby="note-title">
   <div class="grid cols-2">
     <div class="glass card reveal"><span class="ic-badge"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></span><h2 id="note-title" style="font-size:1.3rem">隱私說明</h2>
-      <p>你填的姓名、Email、帳號後五碼與收據抬頭，只用於對帳、寄確認信與開立收據。只有隊內有權限的人看得到，不會對外公開。</p></div>
+      <p>你填的姓名、Email、帳號後五碼與收據抬頭，只用於對帳、寄確認信與開立收據。只有隊內有權限的人看得到，不會對外公開，資料保存 1 年。</p></div>
     <div class="glass card reveal" style="--d:60ms"><span class="ic-badge"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-mail"/></svg></span><h2 style="font-size:1.3rem">收據說明</h2>
-      <p>收據由誰開立、是否能用於抵稅，要等學校或家長會確認後才能說明。<span class="todo">【待確認】收據開立方式與規定</span></p>
-      <p>在確認前，請不要把這筆款項當成可抵稅的捐贈。</p></div>
+      <p>隊伍會開立捐款收據。<span class="todo">【待確認】收據格式與寄送時間</span></p>
+      <p>是否能用於抵稅尚未確認，在確認前，請不要把這筆款項當成可抵稅的捐贈。</p></div>
   </div>
   <p class="hint reveal" style="margin-top:1rem">本網站不處理線上付款、不會要求信用卡號。如果有人以我們的名義要求你提供卡號，請不要理會，並來信告訴我們。</p>
 </section>
@@ -161,11 +201,11 @@ d.setAttribute('data-theme',t)})();
         <div class="social">
           <a href="https://www.instagram.com/frc_10034/" data-social="instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram（另開新分頁）"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-instagram"/></svg>Instagram</a>
           <a href="https://github.com/frc10034" data-social="github" target="_blank" rel="noopener noreferrer" aria-label="GitHub（另開新分頁）"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-github"/></svg>GitHub</a>
-          <a href="mailto:frc10034@gmail.com" data-social="email" aria-label="寄 Email 給我們"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>Email</a>
+          <a href="mailto:gammaland10034@gmail.com" data-social="email" aria-label="寄 Email 給我們"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>Email</a>
         </div>
       </div>
       <nav aria-label="頁尾選單 1"><h2 style="font-size:1rem">網站</h2><ul class="foot-links">
-        <li><a href="about.html">關於我們</a></li><li><a href="robot.html">機器人技術</a></li><li><a href="gallery.html">活動照片</a></li><li><a href="faq.html">FAQ 與小辭典</a></li></ul></nav>
+        <li><a href="about.html">關於我們</a></li><li><a href="products.html">產品</a></li><li><a href="faq.html">FAQ 與小辭典</a></li></ul></nav>
       <nav aria-label="頁尾選單 2"><h2 style="font-size:1rem">支持我們</h2><ul class="foot-links">
         <li><a href="sponsors.html">贊助夥伴</a></li><li><a href="donate.html">捐款支持</a></li><li><a href="contact.html">聯絡我們</a></li></ul></nav>
     </div>
@@ -173,7 +213,10 @@ d.setAttribute('data-theme',t)})();
   </div></div>
 </footer>
 <script src="data.js"></script>
+<script src="js/ripple.js" defer></script>
 <script src="js/site.js" defer></script>
+<script src="js/penguins.js" defer></script>
+<script src="js/dock.js" defer></script>
 <script src="js/forms.js" defer></script>
 </body>
 </html>

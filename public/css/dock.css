@@ -1,0 +1,233 @@
+/* 移植自運動處方站 v2 的 public/css/dock.css（浮島水珠、魚眼、漣漪、相黏、縮成長條）。
+   改動：header.top → .nav-pill.top；略過處方站專用的浮島版面與頭像區。變數由 dock-shim.css 對應到本站的色彩。 */
+/* ============================================================================
+   Dock／魚眼導覽列、果凍彈簧、固定頭像、浮島縮成長條（public/js/dock.js、public/js/island.js 配合）。載入順序：app.css 之後、liquid-glass.css 之前。
+   ■ 導覽項目 = 三層：
+     (1) 儲存格（<a>）：版面裡的位置與點擊區，寬度 --dk-cw（dock.js 依「中心項目」離散算出：中心／±1／±2／其餘），高度固定 44px、寬度 ≥ 44px。
+         視覺再小，點擊區（儲存格）永遠 ≥ 44×44，相鄰儲存格不重疊。
+     (2) .dk-v：視覺（色塊、玻璃、折射）。尺寸 --dk-vw／--dk-vh 依 data-t（0 中心、1 ±1、2 ±2、3 其餘）離散切換；
+         切換瞬間 dock.js 用彈簧讓 transform: translateX() scale() 從「舊的畫面位置與大小」彈到新的（FLIP），所以版面只在『離散切換』時換一次，
+         動畫全程只動 transform（與獨立的 scale 屬性），不動 width／height／left。
+     (3) 文字：.nav-l（完整名稱）、.dk-s（簡短名稱，鄰近項目放不下完整名稱時用）。只在中心與 ±1 顯示；其他項目只有色塊，名稱在 aria-label 與 title。
+   ■ 水（2026-12-10 改版，使用者：「果凍感太強，我要水的感覺（不會彈那麼快）」）：
+     JS 臨界阻尼彈簧（dock.js，ω=22 rad/s、ζ=1：K=484、阻尼 44，過衝 0%、約 0.27 秒收斂到 2%，起步由靜止出發、尾端平順減速；2026-12-11 使用者「切換頁面時頂層按鈕滑動不自然、過度晃動」：由 ω=13／ζ=1.5＋每格晚 55ms 的波浪改成全部同時出發的單一滑動，中途改目標時把會衝過頭／往回衝的速度收掉，浮島欄寬與捲位的瞬間改變用同量平移彈簧起點接續畫面位置）；項目中心與大小不會越過終點；
+     所有項目同時出發（沒有跟隨延遲）；沒有擠壓拉伸。CSS 端（頭像、浮島、長條、選單）用 --water：cubic-bezier(.22,.61,.36,1)，無過衝的長尾 ease-out，0.45–0.7 秒。
+     按下不再壓扁，改成「水面漣漪」：dock.js 在按下處放一圈由內往外擴散並淡出的細環（.dk-rp，只動 transform／opacity，0.75 秒）；放開後 scale 輕柔還原（無彈性）。
+     融合（goo）：動作期間 dock.js 啟用 .dk-goo（純色塊背板，不含文字）的 SVG 濾鏡 #dk-goo，相鄰色塊長出黏合橋；更柔（閾值斜率 12）、更慢淡入淡出（.35／.45 秒）；停下就關。濾鏡只作用在這一層容器，沒有 backdrop-filter。
+     （--spring 仍保留給 app.css 的一般按鈕，浮島列按鈕不再使用。）
+   ■ 導覽列可橫向捲動（沒有「更多」按鈕）：overflow-x:auto、隱藏捲軸、touch-action: pan-x pan-y；兩側有漸層淡出（mask-image，只在該側還有內容時，dock.js 設 data-edge）。
+   ■ prefers-reduced-motion: reduce → 沒有彈簧、沒有漣漪、沒有墨流動、沒有轉場：尺寸直接切換（魚眼仍以目前頁籤為中心靜態呈現）。
+   ============================================================================ */
+:root{
+/* 水：無過衝的長尾 ease-out（x 由 0 單調到 1、末端切線平，沒有彈一下）。浮島列按鈕的所有轉場都用它；--spring 只給 app.css 的一般按鈕 */
+--water:cubic-bezier(.22,.61,.36,1);
+--spring:cubic-bezier(.3,1.08,.5,1);
+--dk-gap:2px;
+/* 頭像區：頭像固定在畫面右上角（距邊 10px、44px 寬）；浮島右邊要留出這塊（頭像 44 + 距邊 10 + 緩衝 10）。 */
+--avatar-zone:64px
+}
+@supports (transition-timing-function:linear(0,1)){
+:root{--spring:linear(0,0.022,0.078,0.155,0.243,0.335,0.425,0.511,0.59,0.661,0.724,0.778,0.824,0.863,0.896,0.922,0.943,0.96,0.973,0.984,0.991,0.997,1.001,1.003,1.005,1.006,1.006,1.006,1.006,1.006,1.005,1.004,1)}
+}
+
+/* ---------- Dock 版面 ---------- */
+.nav-pill.top .nav.dk{display:flex;justify-content:flex-start;align-items:center;gap:var(--dk-gap);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:none;padding:4px;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;position:relative}
+.nav.dk a{-webkit-user-drag:none}
+.nav.dk > .dk-i{flex:none;position:relative;width:var(--dk-cw,44px);min-width:0;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:center;
+  color:var(--text);font-family:inherit;font-weight:700;font-size:15px;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nav.dk > .dk-i:hover,.nav.dk > .dk-i[aria-current=page],.nav.dk > .dk-i[aria-current=page]:hover{background:none}
+.nav.dk::-webkit-scrollbar{display:none}
+/* 兩側「還有更多」：漸層淡出（mask-image，不用 backdrop-filter），只在該側真的還有可捲內容時（dock.js 設 data-edge） */
+.nav.dk[data-edge=l]{-webkit-mask-image:linear-gradient(90deg,transparent 0,black 26px);mask-image:linear-gradient(90deg,transparent 0,black 26px)}
+.nav.dk[data-edge=r]{-webkit-mask-image:linear-gradient(90deg,black calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,black calc(100% - 26px),transparent 100%)}
+.nav.dk[data-edge=lr]{-webkit-mask-image:linear-gradient(90deg,transparent 0,black 26px,black calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,black 26px,black calc(100% - 26px),transparent 100%)}
+/* 目前頁籤的 --c／--c-d 沿用 app.css 的 .nav-c-*（各老師分頁色塊） */
+
+/* ---------- 視覺 .dk-v：透明水珠＋邊緣滴墨 ----------
+   2026-12-10 使用者：「按鈕底下不要有顏色（可以採用邊緣細微滴墨）」。本體沒有任何彩色填充：中央是透明水珠，只有文字區（垂直 26%–74%）鋪一層『白色』柔光底 --wd-w（為了字的對比，不是彩色）、
+   1px 細白邊、內側柔和中性陰影、極輕外陰影；頂端鏡面高光是 .dk-h、下緣反光是 .dk-gl。
+   顏色只出現在「邊緣」＝滴墨（.dk-ink，見下）：沿著水珠外框內側 1–3px 的細環，由分頁色（學生＝品牌藍 --brand；老師＝各分頁 .nav-c-* 的 --c，深一階 --c-d）做出不均勻、柔和暈散的墨跡。
+   柔光底 58%（原學生 66%、老師 80%）：以前柔光底上面還蓋了 8–44% 的染色（會把底色壓暗），現在沒有染色，同樣的對比只需要更少的白（verify-glass G11 以純黑等最差背景逐色實算）。
+   --c／--c-d 仍是「分頁色」：只給減少透明度／提高對比的實心後備用。 */
+.dk-v{position:absolute;left:calc(50% - var(--dk-vw,40px) / 2);top:calc(50% - var(--dk-vh,40px) / 2);width:var(--dk-vw,40px);height:var(--dk-vh,40px);box-sizing:border-box;
+  --wd-w:58%;--ink:var(--brand);--ink-d:var(--brand-d);--ink-w:1px;--ink-o:.45;
+  border-radius:18px;border:1px solid var(--wd-edge);
+  background-color:transparent;
+  background-image:linear-gradient(to bottom,var(--wd-rim),color-mix(in srgb,var(--card) var(--wd-w),transparent) 26%,color-mix(in srgb,var(--card) var(--wd-w),transparent) 74%,var(--wd-rim));
+  box-shadow:0 2px 3px -2px var(--wd-ink);
+  pointer-events:none;transform-origin:50% 50%;z-index:0;isolation:isolate}
+.nav:not(.nav-t) .dk-v{--c:var(--card);border-radius:var(--r-pill)}
+.nav:not(.nav-t) .dk-v[data-cur]{--c:var(--brand);border-color:color-mix(in srgb,var(--brand-d) 60%,transparent)}
+.nav.nav-t > .dk-i{--wd-tab:var(--c)}
+.nav.nav-t .dk-v{--ink:var(--wd-tab,var(--brand));--ink-d:var(--c-d,var(--brand-d))}
+.nav.nav-t .dk-v[data-cur]{--c:var(--c-d);border-color:color-mix(in srgb,var(--c-d) 70%,transparent)}
+/* 目前頁籤：墨環較粗（2.5px）、色最飽和；非目前頁籤只有很淡很細的墨邊（1px、45%），hover／鍵盤聚焦才浮現（95%） */
+.dk-v[data-cur]{--ink-w:2.5px;--ink-o:1}
+.dk-i:hover .dk-v,.dk-i:focus-visible .dk-v{--ink-o:.95}
+.nav-dev .dk-v{outline:1px dashed var(--text);outline-offset:-4px}
+.dk-i[data-t="2"] .dk-v{border-radius:10px}
+.dk-i[data-t="3"] .dk-v{border-radius:8px}
+/* 小方塊（±2 與更遠）＝沒有文字的小水珠：中央完全透明（不要文字柔光底），只有細墨邊用色辨識：墨環 1.5px（90%）＋ 1px 深墨線（--ink-d 75%），
+   輪廓對比（非文字 ≥ 3:1）由 verify 實算，不低於舊版的 3.13:1 */
+.dk-i[data-t="2"] .dk-v,.dk-i[data-t="3"] .dk-v{--wd-w:0%}
+.dk-i[data-t="2"] .dk-v:not([data-cur]),.dk-i[data-t="3"] .dk-v:not([data-cur]){--ink-w:1.5px;--ink-o:.9;border-color:color-mix(in srgb,var(--ink-d) 75%,transparent)}
+/* 目前頁籤不只靠顏色：最大／較大的尺寸、完整文字、底線（學生端與老師端都有），細邊線 1px */
+.nav .dk-v[data-cur] ~ .nav-l,.nav .dk-v[data-cur] ~ .dk-s{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.nav.nav-t .dk-v[data-cur] ~ .nav-l,.nav.nav-t .dk-v[data-cur] ~ .dk-s{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+
+/* ---------- 邊緣滴墨 .dk-ink（dock.js 在每個 .dk-v 裡放一個 <span class="dk-ink"><i></i></span>；長條 #top-expand 由 island.js 放；頭像鈕用 ::before 同樣畫法）----------
+   層次（由外到內）：① 1px 細白邊（.dk-v 的 border）② 墨環 .dk-ink：padding＝環寬，用兩層 mask（content-box 與整個框 xor／exclude）只露出邊緣那一圈，環裡面 <i> 是一張大的 conic-gradient：
+   墨色在環上濃淡不均（--ink 與較深的 --ink-d 交錯，穿插幾乎透明的段落＝像一滴墨沿著邊緣暈開）；③ 目前頁籤再加：.dk-gl 的內側墨暈（inset 6px 淡墨）與邊緣下方一顆小墨滴（radial-gradient，.dk-gl）。
+   流動：<i> 繞中心 transform: rotate 一圈 36 秒（只動 transform，在合成層，不重繪）；只有目前頁籤、hover／聚焦的項目才轉（其他 paused），reduced-motion 時靜止。
+   後備：不支援 mask-composite → 沒有墨環，退回 1px 單色邊框（主題色，不填色）。 */
+.dk-ink{position:absolute;inset:0;border-radius:inherit;padding:var(--ink-w);overflow:hidden;pointer-events:none;opacity:var(--ink-o);
+  -webkit-mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);-webkit-mask-composite:xor;mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);mask-composite:exclude}
+.dk-ink i{position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1;transform:translate(-50%,-50%);
+  background:conic-gradient(from 20deg,
+    color-mix(in srgb,var(--ink) 92%,transparent) 0,color-mix(in srgb,var(--ink-d) 96%,transparent) 7%,color-mix(in srgb,var(--ink) 30%,transparent) 16%,color-mix(in srgb,var(--ink) 8%,transparent) 25%,
+    color-mix(in srgb,var(--ink) 70%,transparent) 34%,color-mix(in srgb,var(--ink-d) 100%,transparent) 42%,color-mix(in srgb,var(--ink) 38%,transparent) 53%,color-mix(in srgb,var(--ink) 6%,transparent) 62%,
+    color-mix(in srgb,var(--ink) 55%,transparent) 71%,color-mix(in srgb,var(--ink-d) 90%,transparent) 80%,color-mix(in srgb,var(--ink) 34%,transparent) 90%,color-mix(in srgb,var(--ink) 92%,transparent) 100%)}
+.dk-v[data-cur] .dk-ink i{background:
+    conic-gradient(from 20deg,
+    color-mix(in srgb,var(--ink) 95%,transparent) 0,color-mix(in srgb,var(--ink-d) 100%,transparent) 7%,color-mix(in srgb,var(--ink) 45%,transparent) 16%,color-mix(in srgb,var(--ink) 28%,transparent) 25%,
+    color-mix(in srgb,var(--ink) 80%,transparent) 34%,color-mix(in srgb,var(--ink-d) 100%,transparent) 42%,color-mix(in srgb,var(--ink) 50%,transparent) 53%,color-mix(in srgb,var(--ink) 26%,transparent) 62%,
+    color-mix(in srgb,var(--ink) 65%,transparent) 71%,color-mix(in srgb,var(--ink-d) 95%,transparent) 80%,color-mix(in srgb,var(--ink) 48%,transparent) 90%,color-mix(in srgb,var(--ink) 95%,transparent) 100%)}
+@supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+.dk-ink,.dk-ink i{display:none}
+.dk-v{border-color:color-mix(in srgb,var(--ink) 85%,transparent)}
+.dk-v[data-cur]{border-width:2px}
+}
+
+/* ---------- 水珠外觀：.dk-gl 與 .dk-h 都在 .dk-v 裡。.dk-gl＝下緣反光＋頂緣內亮線＋內側柔和（中性）陰影（靜態）；.dk-h＝頂端小而銳利的鏡面高光（只動 transform，隨速度位移 ≤3px）。亮光都在上下緣，文字區只有白柔光 ---------- */
+.dk-gl{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(ellipse 54% 15% at 50% 96%,var(--wd-low),transparent 80%);
+  box-shadow:inset 0 1px 1px var(--wd-edge),inset 0 -6px 8px -5px color-mix(in srgb,var(--text) 10%,transparent),inset 0 0 9px color-mix(in srgb,var(--text) 7%,transparent)}
+/* 目前頁籤：邊緣下方一顆小墨滴（下緣 62% 處，約 16%×13% 的小橢圓，向內暈開）＋內側 6px 的淡墨暈；中央與文字區沒有顏色 */
+.dk-v[data-cur] .dk-gl{background:radial-gradient(ellipse 17% 15% at 62% 100%,color-mix(in srgb,var(--ink) 62%,transparent),color-mix(in srgb,var(--ink) 18%,transparent) 55%,transparent 100%),radial-gradient(ellipse 54% 15% at 50% 96%,var(--wd-low),transparent 80%);
+  box-shadow:inset 0 1px 1px var(--wd-edge),inset 0 0 6px -1px color-mix(in srgb,var(--ink) 30%,transparent),inset 0 0 9px color-mix(in srgb,var(--text) 7%,transparent)}
+.dk-h{position:absolute;left:24%;right:24%;top:6%;height:13%;border-radius:999px;pointer-events:none;
+  background:radial-gradient(ellipse 50% 100% at 50% 50%,var(--wd-hi) 0 52%,transparent 100%)}
+.dk-i[data-t="2"] .dk-h,.dk-i[data-t="3"] .dk-h{display:none}
+.dk-i[data-t="3"] .dk-gl,.dk-i[data-t="3"] .dk-v[data-cur] .dk-gl{background:none}
+
+/* ---------- 漣漪 .dk-rp（dock.js 在按下處放一圈細環）：由內往外擴散並淡出，0.75 秒，只動 transform／opacity；reduced-motion 沒有 ---------- */
+.dk-rp{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.dk-rp i{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink,var(--brand)) 70%,transparent);opacity:0;transform:scale(.2)}
+@keyframes psr-ripple{0%{transform:scale(.2);opacity:.8}35%{opacity:.5}100%{transform:scale(var(--rp-s,6));opacity:0}}
+@media(prefers-reduced-motion:no-preference){.dk-rp i{animation:psr-ripple .75s var(--water) both}}
+@media(prefers-reduced-motion:reduce){.dk-rp{display:none}}
+
+/* ---------- 融合（goo）背板：只有純色塊，沒有文字／圖示；動作期間才套 SVG 濾鏡（#dk-goo，dock.js 注入），整層一個濾鏡、不疊 backdrop-filter ---------- */
+.dk-goo{position:absolute;left:0;top:0;bottom:0;width:100%;pointer-events:none;z-index:0;opacity:0;visibility:hidden}
+/* 水珠是透明的、而且不能有彩色：融合背板的色塊是『白色』（--card），整層只用 22% 不透明度當水面張力的「黏合橋」，不會在透明的水珠底下露出實心色塊，更沒有彩色 */
+.dk-g{position:absolute;border-radius:14px;background:var(--card);transform-origin:50% 50%}
+@media(prefers-reduced-motion:no-preference){
+.dk-goo{transition:opacity .45s var(--water),visibility 0s linear .45s}
+.dk-goo[data-on]{opacity:.22;visibility:visible;filter:url(#dk-goo);transition:opacity .35s var(--water),visibility 0s}
+}
+@media(prefers-reduced-motion:reduce){.dk-goo{display:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){.dk-goo,.dk-gl,.dk-h,.dk-ink,.dk-rp{display:none}}
+/* 減少透明度／提高對比：水珠回到實心色塊（--c；老師端與目前頁籤是深色塊＋白字，其他是白底深字；這個模式維持實心、可讀性優先，沒有墨），沒有柔光與文字光暈；強制色彩：只留 1px ButtonText 邊線 */
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+.dk-v{background-image:none;background-color:var(--c,var(--card));border-color:var(--glass-border);box-shadow:none}
+.nav:not(.nav-t) .dk-i[data-t="2"] .dk-v:not([data-cur]),.nav:not(.nav-t) .dk-i[data-t="3"] .dk-v:not([data-cur]){background-color:var(--text-2)}
+.nav.nav-t.dk > .dk-i,.nav:not(.nav-t).dk > a.dk-i[aria-current=page]{color:var(--text-on)}
+.dk-i .nav-l,.dk-i .dk-s{text-shadow:none}
+}
+@media(forced-colors:active){.dk-v{background-image:none}.dk-i .nav-l,.dk-i .dk-s{text-shadow:none}}
+
+/* ---------- 文字：data-ls 決定顯示哪一種 ---------- */
+.dk-i .nav-l,.dk-i .dk-s{display:none;position:relative;z-index:1;padding:0;line-height:1.1;pointer-events:none}
+.dk-i[data-ls=f15] .nav-l{display:block;font-size:15px}
+.dk-i[data-ls=f13] .nav-l{display:block;font-size:13px}
+.dk-i[data-ls=f12] .nav-l{display:block;font-size:12px}
+.dk-i[data-ls=s13] .dk-s{display:block;font-size:13px}
+.dk-i[data-ls=s12] .dk-s{display:block;font-size:12px}
+.dk-i .nav-l,.dk-i .dk-s{text-shadow:0 0 7px var(--wd-glow),0 0 2px var(--wd-glow)}
+.dk-i .nav-badge{position:absolute;top:1px;right:1px;z-index:2}
+
+/* ---------- 焦點：環在視覺外面（點擊區比視覺大很多時，環才貼著看得見的方塊） ---------- */
+.nav.dk > .dk-i:focus-visible{outline:none;box-shadow:none}
+.nav.dk > .dk-i:focus-visible .dk-v{outline:3px solid var(--focus);outline-offset:2px}
+.nav.dk > .dk-i:focus-visible .dk-v::after{outline:2px solid var(--card);outline-offset:1px}
+
+/* ---------- 水：按下／放開（不壓扁、不彈）。按下只輕輕縮 2%（獨立的 scale 屬性，與 JS 的 transform 疊加；一律等比、面積不守恆也不重要，幅度極小），主要回饋是 dock.js 的漣漪（.dk-rp）；
+   放開後用 --water 柔和還原，沒有任何過衝。墨環的亮度（opacity）與墨流動（transform）也在這裡。 ---------- */
+@media(prefers-reduced-motion:no-preference){
+.dk-v{transition:scale .6s var(--water),filter .12s ease}
+.dk-i:active .dk-v{scale:.98;transition-duration:.18s,.12s}
+.dk-ink{transition:opacity .6s var(--water)}
+.dk-ink i{animation:psr-ink-flow 36s linear infinite;animation-play-state:paused}
+.dk-v[data-cur] .dk-ink i,.dk-i:hover .dk-ink i,.dk-i:focus-visible .dk-ink i,.top-expand:hover .dk-ink i,.top-expand:focus-visible .dk-ink i{animation-play-state:running}
+.nav.dk-drag{cursor:grabbing}
+}
+@keyframes psr-ink-flow{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+.dk-v{transition:none;scale:none}
+.dk-ink{transition:none}
+.dk-ink i{animation:none}
+}
+
+/* ---------- 頭像：固定在畫面最右上角（與浮島脫離；任何捲動、浮島縮小展開都不動） ---------- */
+.who{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);margin:0;z-index:12}
+/* 頭像鈕：沒有彩色填充，只有邊緣墨環（::before，與導覽水珠同一套畫法；圓形繞中心旋轉時外觀不變，所以整個 ::before 直接 transform 旋轉，48 秒一圈，只在 hover／選單展開時轉）。
+   hover 只做 3% 的柔和放大（--water，無過衝）；按下沒有壓扁，只有漣漪（dock.js） */
+.who-btn{position:relative;--ink:var(--brand);--ink-d:var(--brand-d)}
+.who-btn::before{content:"";position:absolute;inset:0;border-radius:50%;padding:1.5px;pointer-events:none;opacity:.45;
+  background:conic-gradient(from 40deg,color-mix(in srgb,var(--ink) 92%,transparent) 0,color-mix(in srgb,var(--ink-d) 96%,transparent) 9%,color-mix(in srgb,var(--ink) 25%,transparent) 20%,color-mix(in srgb,var(--ink) 6%,transparent) 31%,color-mix(in srgb,var(--ink) 70%,transparent) 42%,color-mix(in srgb,var(--ink-d) 100%,transparent) 52%,color-mix(in srgb,var(--ink) 30%,transparent) 63%,color-mix(in srgb,var(--ink) 8%,transparent) 72%,color-mix(in srgb,var(--ink) 60%,transparent) 82%,color-mix(in srgb,var(--ink-d) 90%,transparent) 92%,color-mix(in srgb,var(--ink) 92%,transparent) 100%);
+  -webkit-mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);-webkit-mask-composite:xor;mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);mask-composite:exclude}
+.who-btn:hover::before,.who-btn:focus-visible::before{opacity:.95}
+.who-btn[aria-expanded=true]::before{opacity:1;padding:2.5px}
+@supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){.who-btn::before{display:none}.who-btn{border-color:color-mix(in srgb,var(--brand) 85%,transparent)}}
+@media(prefers-reduced-motion:no-preference){
+.who button.who-btn{transition:scale .5s var(--water),background-color .2s ease,border-color .3s ease,box-shadow .3s ease}
+.who-btn::before{transition:opacity .6s var(--water)}
+.who-btn::before{animation:psr-ink-spin 48s linear infinite;animation-play-state:paused}
+.who-btn:hover::before,.who-btn[aria-expanded=true]::before{animation-play-state:running}
+.who button.who-btn:not(:disabled):not([aria-disabled=true]):is(:hover,:active){scale:1.03;transition-duration:.5s,.2s,.3s,.3s}
+.who-menu:not([hidden]){transform-origin:100% 0;animation:psr-pop .45s var(--water) both}
+}
+@keyframes psr-ink-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes psr-pop{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.who-btn{scale:none;transition:none}.who-btn::before{animation:none;transition:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){.who-btn::before{display:none}}
+
+/* ---------- 浮島縮成長條：只有浮島（頭像在 header 外，完全不受影響）。
+   版面不變：.top 留在原處（--header-h、sticky、scroll-padding-top、內容位置都不動），只是用 transform 彈簧縮小並淡出、不再接收點擊；
+   正上方中央出現一條細長膠囊（#top-expand，固定在視窗，不在 .top 裡），可點、可鍵盤聚焦，點了／Esc／往回捲／回頂端展開。 ---------- */
+.nav-pill.top{transform-origin:var(--io-x,50%) 0}
+.nav-pill.top.is-min{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.42,.16)}
+.top-expand{position:fixed;left:calc(50% - 75px);top:calc(env(safe-area-inset-top,0px) + 14px);z-index:11;width:150px;height:12px;min-height:12px;padding:0;margin:0;border-radius:var(--r-pill);
+  background:linear-gradient(180deg,var(--card) 0,color-mix(in srgb,var(--card) 80%,var(--text-link)) 100%);border:1px solid var(--text-link);box-shadow:var(--glass-shadow),inset 0 1px 1px var(--card),inset 0 -3px 4px -2px color-mix(in srgb,var(--text-link) 45%,transparent);display:block;visibility:hidden;opacity:0;transform-origin:50% 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.top-expand::after{content:"";position:absolute;inset:-16px -12px}
+.top-expand::before{content:"";position:absolute;left:50%;top:50%;width:28px;height:2px;margin:-1px 0 0 -14px;border-radius:2px;background:var(--text-link)}
+.top-expand.on{visibility:visible;opacity:1}
+.top-expand:hover{border-color:var(--brand)}
+.top-expand:focus-visible{outline:3px solid var(--focus);outline-offset:3px;box-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+.nav-pill.top{transition:transform .7s var(--water),opacity .3s ease,visibility 0s linear .7s}
+.nav-pill.top:not(.is-min){transition:transform .7s var(--water),opacity .3s ease,visibility 0s}
+.nav-pill.top.is-min{transition:transform .7s var(--water),opacity .3s ease .05s,visibility 0s linear .38s}
+.top-expand{transform:scale(.3,.3);transition:transform .6s var(--water),opacity .3s ease,visibility 0s linear .6s}
+.top-expand.on{transform:none;transition:transform .6s var(--water),opacity .3s ease,visibility 0s}
+.top-expand:active{scale:.98}
+/* 第一次出現：浮島從上方柔和落下（沒有彈） */
+.nav-pill.top{animation:psr-island-in .7s var(--water) backwards}
+}
+@keyframes psr-island-in{from{opacity:0;transform:translateY(-16px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+.nav-pill.top,.top-expand{transition:none;animation:none}
+.nav-pill.top.is-min{transform:none}
+.top-expand{transform:none}
+}
+@media(prefers-contrast:more){.top-expand{border-color:var(--text);box-shadow:none;background:var(--card)}.top-expand::before{background:var(--text)}}
+@media(forced-colors:active){.top-expand{border:1px solid ButtonText}.top-expand::before{background:ButtonText}.dk-v{border:1px solid ButtonText}.dk-v[data-cur]{border-width:3px}}
+
+/* ---------- 浮島縮成長條的材質（與浮島同一套透明水珠；浮島本體的材質在 app.css 檔尾「浮島：透明水珠材質」） ---------- */
+/* 縮成長條與頭像鈕配合同一材質：長條＝極淡白 tint、1px 細白邊、頂端亮線、下緣反光（沒有 backdrop-filter，不吃玻璃名額）；細邊線仍用 --text-link，白底上也看得到 */
+.top-expand{--ink:var(--brand);--ink-d:var(--brand-d);--ink-w:1.5px;--ink-o:.9;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 44%,transparent) 0,color-mix(in srgb,var(--card) 16%,transparent) 100%);
+  box-shadow:0 3px 8px -4px color-mix(in srgb,var(--text) 30%,transparent),inset 0 1px 1px var(--wd-hi),inset 0 -3px 4px -2px color-mix(in srgb,var(--card) 80%,transparent)}
+.top-expand .dk-ink{z-index:0}
+.top-expand:hover{--ink-o:1}
+@media(prefers-reduced-transparency:reduce){.top-expand{background:var(--card)}}
+@media(prefers-contrast:more){.top-expand{background:var(--card);box-shadow:none}}

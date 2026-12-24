@@ -2,12 +2,13 @@
 (function () {
   'use strict';
   var PAGE = document.body.getAttribute('data-page');
-  var NAV = [['index', '總覽'], ['donations', '捐款回報'], ['inquiries', '贊助洽詢'], ['contacts', '聯絡表單']];
+  var NAV = [['index', '總覽'], ['donations', '捐款回報'], ['inquiries', '贊助洽詢'], ['contacts', '聯絡表單'], ['content', '網站內容']];
   var STATUS = {
     pending: '待確認', confirmed: '已確認', rejected: '已退回',
     new: '新進', contacted: '已聯絡', closed: '已結案', done: '已處理'
   };
-  var TIER = { cub: '幼熊', crystal: '水晶', guardian: '守護', polar: '北極', undecided: '尚未決定' };
+  /* 值不變（資料表 CHECK 限制），只改顯示文字；guardian 為舊版保留值 */
+  var TIER = { cub: '個人贊助', crystal: '企業贊助', guardian: '（舊版等級，保留）', polar: '首席贊助（10 萬元以上）', undecided: '還沒決定／其他（含科技包認領）' };
   var CAT = { join: '加入我們', sponsor: '贊助', media: '媒體', other: '其他' };
   // 每頁設定：API 路徑、狀態選項、欄位（key、標題、顯示函式）
   var yn = function (v) { return v ? '是' : '否'; };
@@ -72,6 +73,12 @@
     who.appendChild(el('span', d.role === 'admin' ? '可編輯' : '唯讀', 'badge ' + d.role));
     return true;
   });
+
+  // ---- 網站內容頁（由 content.js 接手） ----
+  if (PAGE === 'content') {
+    window.AdminShell = { el: el, api: api, meP: meP, getRole: function () { return role; } };
+    return;
+  }
 
   // ---- 總覽 ----
   if (PAGE === 'index') {
